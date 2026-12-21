@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #071229;
+  --color-navy-900: #0b1b3b;
+  --color-navy-800: #132954;
+  --color-royal-700: #1e40af;
+  --color-royal-600: #1d4ed8;
+  --color-royal-500: #2563eb;
+  --color-teal-700: #0f766e;
+  --color-teal-600: #0d9488;
+  --color-teal-500: #14b8a6;
+  --color-canvas: #f6f8fb;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle realistic float for hero smartphone mockup */
+@keyframes phoneFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(-0.5deg);
+  }
+}
+
+.phone-float {
+  animation: phoneFloat 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-float {
+    animation: none;
+    transform: rotate(-1deg);
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Refined ambient shadows matching navy/teal palette */
+.shadow-elevated {
+  box-shadow:
+    0 2px 4px rgba(11, 27, 59, 0.03),
+    0 12px 32px rgba(11, 27, 59, 0.07);
+}
+
+.shadow-device {
+  box-shadow:
+    0 35px 70px -15px rgba(7, 18, 41, 0.28),
+    0 18px 36px -18px rgba(29, 78, 216, 0.22),
+    0 0 0 1px rgba(15, 23, 42, 0.14);
+}
+
+@keyframes userBeaconPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.user-beacon-ring {
+  animation: userBeaconPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-beacon-ring {
+    animation: none;
+    opacity: 0.3;
+  }
+}
+
+/* Subtle architectural grid texture for About Us & fallback map canvas */
+.bg-subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 27, 59, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 27, 59, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Focus-visible ring consistency */
+:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Low Internet Mode: lightweight emergency-ready rendering */
+[data-low-internet="true"] .phone-float,
+[data-low-internet="true"] .user-beacon-ring {
+  animation: none !important;
+}
+
+[data-low-internet="true"] * {
+  scroll-behavior: auto !important;
+  backdrop-filter: none !important;
+}
+
+[data-low-internet="true"] img {
+  filter: none !important;
+  opacity: 0.85;
+}
+

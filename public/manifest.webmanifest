@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "SurakshaSetu — Action to Precaution",
+  "short_name": "SurakshaSetu",
+  "description": "Community safety and disaster preparedness platform for weather, air quality, and local hazard awareness.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0B1B3B",
+  "background_color": "#F6F8FB",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SurakshaSetu",
+  "description": "Action to Precaution. An intelligent community safety and disaster preparedness platform helping citizens monitor environmental risks, check local safety, and stay prepared.",
+  "requestFramePermissions": ["geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
