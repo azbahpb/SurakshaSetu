@@ -55,7 +55,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#071229]/50 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#291C3E]/50 backdrop-blur-[2px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="location-modal-title"
@@ -67,7 +67,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div>
-            <h2 id="location-modal-title" className="font-display text-lg font-semibold text-[#0B1B3B]">
+            <h2 id="location-modal-title" className="font-display text-lg font-semibold text-[#3A2859]">
               Select your location
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -91,12 +91,12 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
               await onRequestGps();
             }}
             disabled={isDetectingGps}
-            className="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl bg-[#0B1B3B] text-white text-sm font-medium hover:bg-[#132954] disabled:opacity-60 transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl bg-[#3A2859] text-white text-sm font-medium hover:bg-[#4C3572] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {isDetectingGps ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <LocateFixed className="w-4 h-4 text-[#5EEAD4]" />
+              <LocateFixed className="w-4 h-4 text-[#F4CBE0]" />
             )}
             <span>{isDetectingGps ? 'Detecting GPS location...' : 'Use my current GPS location'}</span>
           </button>
@@ -119,10 +119,10 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search any city, district, or locality..."
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#7652BA] focus:outline-none"
               />
               {searching && (
-                <Loader2 className="w-4 h-4 text-[#1D4ED8] animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
+                <Loader2 className="w-4 h-4 text-[#7652BA] animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
               )}
             </div>
           </div>
@@ -150,17 +150,17 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                         onClose();
                       }}
                       className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
-                        isActive ? 'bg-[#EFF6FF]' : 'bg-white hover:bg-slate-50'
+                        isActive ? 'bg-[#F3EEFC]' : 'bg-white hover:bg-slate-50'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <MapPin
                           className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-[#1D4ED8]' : 'text-slate-400'
+                            isActive ? 'text-[#7652BA]' : 'text-slate-400'
                           }`}
                         />
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#0B1B3B] truncate">
+                          <p className="text-sm font-medium text-[#3A2859] truncate">
                             {loc.name}
                           </p>
                           <p className="text-xs text-slate-500 truncate">

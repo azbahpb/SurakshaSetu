@@ -31,6 +31,7 @@ import { SaferRoutePanel } from '../components/SaferRoutePanel';
 import { SafePlaceFinderPanel } from '../components/SafePlaceFinderPanel';
 import { MapCameraSync, MapCircle } from '../components/GoogleMapHelpers';
 import { GMP_ATTRIBUTION_IDS, GMP_MAP_ID } from '../services/googleMapsApi';
+import { INDIA_REGIONAL_PULSE } from '../data/indiaPreparednessData';
 
 interface RiskMapPageProps {
   location: UserLocation;
@@ -148,6 +149,10 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
     setFocusTarget((prev) => ({ lat: location.lat, lng: location.lng, zoom: 13, seq: prev.seq + 1 }));
   };
 
+  const handleViewIndia = () => {
+    setFocusTarget((prev) => ({ lat: 21.1458, lng: 79.0882, zoom: 5, seq: prev.seq + 1 }));
+  };
+
   const handleCheckSafety = async (e: React.FormEvent) => {
     e.preventDefault();
     const target = checkerQuery.trim() || location.name;
@@ -169,13 +174,13 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
           <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-500">
-            <span className="text-[#0F766E] font-semibold">Interactive Risk Map</span>
+            <span className="text-[#7F416F] font-semibold">Interactive Risk Map</span>
             <span aria-hidden="true">·</span>
             <span className="font-semibold text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] px-2 py-0.5 rounded">
               DEMO DATA
             </span>
           </div>
-          <h1 className="font-display mt-2 text-3xl sm:text-[36px] font-bold tracking-[-0.025em] text-[#0B1B3B]">
+          <h1 className="font-display mt-2 text-3xl sm:text-[36px] font-bold tracking-[-0.025em] text-[#3A2859]">
             Surrounding Safety &amp; Risk Zones
           </h1>
           <p className="mt-2 text-[15px] text-slate-600 max-w-2xl leading-relaxed">
@@ -191,15 +196,15 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
               void onRequestGps();
             }}
             disabled={isDetectingGps}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1B3B] text-white text-sm font-medium hover:bg-[#132954] disabled:opacity-60 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3A2859] text-white text-sm font-medium hover:bg-[#4C3572] disabled:opacity-60 transition-colors cursor-pointer"
           >
-            <LocateFixed className="w-4 h-4 text-[#5EEAD4]" />
+            <LocateFixed className="w-4 h-4 text-[#F4CBE0]" />
             {isDetectingGps ? 'Locating...' : 'Use GPS Location'}
           </button>
           <button
             type="button"
             onClick={onOpenLocationPicker}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-[#0B1B3B] text-sm font-medium hover:bg-slate-50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-[#3A2859] text-sm font-medium hover:bg-slate-50 transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4 text-slate-500" />
             Search Locality
@@ -232,7 +237,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
             type="button"
             onClick={() => setViewMode(tab.id as 'map' | 'safer-route' | 'safe-places')}
             className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-              viewMode === tab.id ? 'bg-white text-[#0B1B3B] shadow-sm' : 'text-slate-600 hover:text-[#0B1B3B]'
+              viewMode === tab.id ? 'bg-white text-[#3A2859] shadow-sm' : 'text-slate-600 hover:text-[#3A2859]'
             }`}
           >
             {tab.label}
@@ -279,7 +284,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-[#1D4ED8] text-white'
+                    ? 'bg-[#7652BA] text-white'
                     : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                 }`}
               >
@@ -295,11 +300,18 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
             }}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               onlyLowRisk
-                ? 'bg-[#15803D] text-white'
-                : 'bg-white border border-slate-200 text-[#15803D] hover:bg-[#F0FDF4]'
+                ? 'bg-[#6F3560] text-white'
+                : 'bg-white border border-slate-200 text-[#6F3560] hover:bg-[#FDECF5]'
             }`}
           >
             Low-risk hubs only
+          </button>
+          <button
+            type="button"
+            onClick={handleViewIndia}
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F3EEFC] border border-[#DED1F6] text-[#573691] hover:bg-[#EBE2FA] transition-colors whitespace-nowrap cursor-pointer"
+          >
+            All-India View
           </button>
         </div>
 
@@ -314,19 +326,22 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
             Moderate risk
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#8F4E7E]" />
             Low risk
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#7652BA]" />
             You are here
+          </span>
+          <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+            Labels: Official · Verified · Community · Demo · Unavailable
           </span>
         </div>
       </div>
 
       {/* Main Map + Side Detail Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#E8EEF5] h-[440px] lg:h-[540px]">
+        <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#F4EEF9] h-[440px] lg:h-[540px]">
           <GoogleMap
             mapId={GMP_MAP_ID}
             internalUsageAttributionIds={GMP_ATTRIBUTION_IDS}
@@ -347,10 +362,10 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
             <AdvancedMarker position={{ lat: location.lat, lng: location.lng }} zIndex={900}>
               <div className="flex flex-col items-center -translate-y-1">
                 <div className="relative w-7 h-7 flex items-center justify-center">
-                  <span className="user-beacon-ring absolute inset-0 rounded-full bg-[#1D4ED8]/35" />
-                  <span className="w-4 h-4 rounded-full bg-[#1D4ED8] border-[3px] border-white shadow-md" />
+                  <span className="user-beacon-ring absolute inset-0 rounded-full bg-[#7652BA]/35" />
+                  <span className="w-4 h-4 rounded-full bg-[#7652BA] border-[3px] border-white shadow-md" />
                 </div>
-                <span className="mt-0.5 bg-[#0B1B3B] text-white text-[10px] font-bold tracking-wider px-2 py-0.5 rounded shadow">
+                <span className="mt-0.5 bg-[#3A2859] text-white text-[10px] font-bold tracking-wider px-2 py-0.5 rounded shadow">
                   YOU ARE HERE
                 </span>
               </div>
@@ -397,6 +412,36 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                 </React.Fragment>
               );
             })}
+
+            {INDIA_REGIONAL_PULSE.map((region) => {
+              const rStyle = RISK_STYLES[region.riskLevel];
+              return (
+                <AdvancedMarker
+                  key={region.id}
+                  position={{ lat: region.lat, lng: region.lng }}
+                  zIndex={200}
+                  title={`${region.city} (${region.regionLabel}) — ${region.summary} [Demo]`}
+                  onClick={() => {
+                    setFocusTarget((prev) => ({
+                      lat: region.lat,
+                      lng: region.lng,
+                      zoom: 11,
+                      seq: prev.seq + 1,
+                    }));
+                  }}
+                >
+                  <div className="flex flex-col items-center">
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border-2 border-white shadow"
+                      style={{ backgroundColor: rStyle.hex }}
+                    />
+                    <span className="mt-0.5 bg-[#3A2859]/90 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap shadow">
+                      {region.city}
+                    </span>
+                  </div>
+                </AdvancedMarker>
+              );
+            })}
           </GoogleMap>
 
           {/* Prominent map label */}
@@ -414,14 +459,14 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
             <button
               type="button"
               onClick={handleRecenter}
-              className="pointer-events-auto inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-sm border border-slate-200 shadow-sm rounded-lg px-3 py-2 text-xs font-semibold text-[#0B1B3B] hover:bg-slate-50 cursor-pointer"
+              className="pointer-events-auto inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-sm border border-slate-200 shadow-sm rounded-lg px-3 py-2 text-xs font-semibold text-[#3A2859] hover:bg-slate-50 cursor-pointer"
             >
-              <Compass className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <Compass className="w-3.5 h-3.5 text-[#7652BA]" />
               Re-center
             </button>
           </div>
 
-          <div className="pointer-events-none absolute bottom-4 left-4 z-10 bg-[#0B1B3B]/90 backdrop-blur-sm text-white text-[11px] font-medium px-3 py-1.5 rounded-lg">
+          <div className="pointer-events-none absolute bottom-4 left-4 z-10 bg-[#3A2859]/90 backdrop-blur-sm text-white text-[11px] font-medium px-3 py-1.5 rounded-lg">
             Google Maps · Sample risk overlays near {location.name} (DEMO DATA)
           </div>
         </div>
@@ -441,7 +486,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                     <span aria-hidden="true">·</span>
                     <span>{HAZARD_META[selectedHazard.type].label}</span>
                   </p>
-                  <h2 className="font-display text-xl font-bold text-[#0B1B3B] mt-1 leading-snug">
+                  <h2 className="font-display text-xl font-bold text-[#3A2859] mt-1 leading-snug">
                     {selectedHazard.areaName}
                   </h2>
                 </div>
@@ -456,8 +501,8 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 pb-4 border-b border-slate-100">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B1B3B] tabular-nums">
-                  <MapPin className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#3A2859] tabular-nums">
+                  <MapPin className="w-3.5 h-3.5 text-[#7652BA]" />
                   {selectedHazard.distanceKm} km from you
                 </span>
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
@@ -475,7 +520,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
 
               <div>
                 <h3 className="text-xs font-semibold text-slate-500 mb-1.5">Source</h3>
-                <p className="text-xs font-medium text-[#0B1B3B]">
+                <p className="text-xs font-medium text-[#3A2859]">
                   {selectedHazard.sourceCategory}
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">{selectedHazard.sourceName}</p>
@@ -488,7 +533,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                 <ul className="space-y-2">
                   {selectedHazard.precautions.map((step) => (
                     <li key={step} className="text-[13px] text-slate-700 flex items-start gap-2">
-                      <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
+                      <ShieldCheck className="w-4 h-4 text-[#7F416F] shrink-0 mt-0.5" />
                       <span>{step}</span>
                     </li>
                   ))}
@@ -497,10 +542,10 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
             </div>
           ) : (
             <div className="py-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#1D4ED8] mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#F3EEFC] text-[#7652BA] mx-auto flex items-center justify-center">
                 <MapPin className="w-6 h-6" />
               </div>
-              <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+              <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                 Select a risk marker
               </h2>
               <p className="text-sm text-slate-500 max-w-xs mx-auto leading-relaxed">
@@ -521,7 +566,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
       <section className="space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0B1B3B]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#3A2859]">
               Nearby Areas &amp; Reports
             </h2>
             <p className="text-sm text-slate-600 mt-0.5">
@@ -548,7 +593,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                   type="button"
                   onClick={() => handleSelectListItem(h)}
                   className={`w-full text-left px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors cursor-pointer ${
-                    active ? 'bg-[#EFF6FF]/60' : 'hover:bg-slate-50'
+                    active ? 'bg-[#F3EEFC]/60' : 'hover:bg-slate-50'
                   }`}
                 >
                   <div className="space-y-1">
@@ -558,7 +603,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                         style={{ backgroundColor: style.hex }}
                         aria-hidden="true"
                       />
-                      <span className="text-[15px] font-semibold text-[#0B1B3B]">
+                      <span className="text-[15px] font-semibold text-[#3A2859]">
                         {h.shortLabel} – <span className="tabular-nums">{h.distanceKm} km away.</span>
                       </span>
                     </div>
@@ -584,10 +629,10 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
       <section
         ref={checkerSectionRef}
         id="location-safety-checker"
-        className="rounded-3xl bg-[#0B1B3B] text-white p-6 sm:p-10 shadow-elevated scroll-mt-24"
+        className="rounded-3xl bg-[#3A2859] text-white p-6 sm:p-10 shadow-elevated scroll-mt-24"
       >
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold tracking-wide text-[#5EEAD4]">
+          <p className="text-xs font-semibold tracking-wide text-[#F4CBE0]">
             Location Safety Checker
           </p>
           <h2 className="font-display mt-2 text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
@@ -606,14 +651,14 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                 value={checkerQuery}
                 onChange={(e) => setCheckerQuery(e.target.value)}
                 placeholder={`Enter locality or city (e.g., ${location.name}, Pune, Bengaluru)`}
-                className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white text-[#0F172A] placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#5EEAD4]"
+                className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white text-[#0F172A] placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#F4CBE0]"
                 aria-label="Enter locality or destination"
               />
             </div>
             <button
               type="submit"
               disabled={checkerLoading}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0D9488] hover:bg-[#14B8A6] text-white text-sm font-bold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-70"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#A86495] hover:bg-[#C489B4] text-white text-sm font-bold tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-70"
             >
               {checkerLoading ? (
                 <>
@@ -638,7 +683,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-slate-100">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
-                  <span className="font-semibold text-[#0B1B3B]">
+                  <span className="font-semibold text-[#3A2859]">
                     {checkerResult.resolvedLocation.name}
                     {checkerResult.resolvedLocation.region
                       ? `, ${checkerResult.resolvedLocation.region}`
@@ -647,25 +692,25 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">Checked at {checkerResult.checkedAt}</span>
                 </div>
-                <h3 className="font-display text-2xl font-bold text-[#0B1B3B] mt-1.5 flex items-center gap-2.5">
+                <h3 className="font-display text-2xl font-bold text-[#3A2859] mt-1.5 flex items-center gap-2.5">
                   <span
                     className={`inline-block w-3 h-3 rounded-full ${
                       checkerResult.riskLevel === 'high'
                         ? 'bg-[#DC2626]'
                         : checkerResult.riskLevel === 'moderate'
                         ? 'bg-[#D97706]'
-                        : 'bg-[#16A34A]'
+                        : 'bg-[#8F4E7E]'
                     }`}
                   />
                   {checkerResult.riskCategory}
                 </h3>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 bg-[#F8FAFC] rounded-xl px-4 py-3 border border-slate-200/80">
+              <div className="flex flex-wrap items-center gap-4 bg-[#F7EBF3] rounded-xl px-4 py-3 border border-slate-200/80">
                 <div className="flex items-center gap-2">
-                  <WeatherIcon code={checkerResult.weather.weatherCode} className="w-5 h-5 text-[#1D4ED8]" />
+                  <WeatherIcon code={checkerResult.weather.weatherCode} className="w-5 h-5 text-[#7652BA]" />
                   <div>
-                    <p className="font-mono text-sm font-bold text-[#0B1B3B] tabular-nums">
+                    <p className="font-mono text-sm font-bold text-[#3A2859] tabular-nums">
                       {checkerResult.weather.temperatureC}°C
                     </p>
                     <p className="text-[11px] text-slate-500">
@@ -675,7 +720,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                 </div>
                 <div className="w-px h-8 bg-slate-200" aria-hidden="true" />
                 <div>
-                  <p className="font-mono text-sm font-bold text-[#0B1B3B] tabular-nums">
+                  <p className="font-mono text-sm font-bold text-[#3A2859] tabular-nums">
                     AQI {checkerResult.airQuality.aqi}
                   </p>
                   <p className="text-[11px] text-slate-500">
@@ -729,7 +774,7 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
                 <ul className="space-y-2">
                   {checkerResult.precautions.map((p) => (
                     <li key={p} className="text-sm text-slate-700 flex items-start gap-2">
-                      <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
+                      <ShieldCheck className="w-4 h-4 text-[#7F416F] shrink-0 mt-0.5" />
                       <span>{p}</span>
                     </li>
                   ))}
@@ -737,10 +782,10 @@ export const RiskMapPage: React.FC<RiskMapPageProps> = ({
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-3.5 flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
-              <Info className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
+            <div className="rounded-xl bg-[#F7EBF3] border border-slate-200 px-4 py-3.5 flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
+              <Info className="w-4 h-4 text-[#7652BA] shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-[#0B1B3B]">{checkerResult.coverageNote}</p>
+                <p className="font-medium text-[#3A2859]">{checkerResult.coverageNote}</p>
                 <p className="mt-1.5 text-slate-500">
                   Sources: {checkerResult.dataSources.join(' · ')}
                 </p>

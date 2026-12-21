@@ -62,10 +62,10 @@ export const RISK_STYLES: Record<
   },
   low: {
     label: 'Low risk',
-    hex: '#16A34A',
-    textClass: 'text-[#15803D]',
-    bgSoftClass: 'bg-[#F0FDF4]',
-    borderClass: 'border-[#BBF7D0]',
+    hex: '#8F4E7E',
+    textClass: 'text-[#6F3560]',
+    bgSoftClass: 'bg-[#FDECF5]',
+    borderClass: 'border-[#EBC3DA]',
   },
 };
 
@@ -136,8 +136,8 @@ export function getAqiDetails(aqi: number): Pick<AirQualityData, 'category' | 'p
 }
 
 export function getAqiTone(aqi: number): { hex: string; textClass: string; bgSoftClass: string; label: string } {
-  if (aqi <= 50) return { hex: '#16A34A', textClass: 'text-[#15803D]', bgSoftClass: 'bg-[#F0FDF4]', label: 'Good' };
-  if (aqi <= 100) return { hex: '#0D9488', textClass: 'text-[#0F766E]', bgSoftClass: 'bg-[#F0FDFA]', label: 'Moderate' };
+  if (aqi <= 50) return { hex: '#8F4E7E', textClass: 'text-[#6F3560]', bgSoftClass: 'bg-[#FDECF5]', label: 'Good' };
+  if (aqi <= 100) return { hex: '#A86495', textClass: 'text-[#7F416F]', bgSoftClass: 'bg-[#FDF0F7]', label: 'Moderate' };
   if (aqi <= 150) return { hex: '#D97706', textClass: 'text-[#B45309]', bgSoftClass: 'bg-[#FFFBEB]', label: 'Sensitive' };
   if (aqi <= 200) return { hex: '#EA580C', textClass: 'text-[#C2410C]', bgSoftClass: 'bg-[#FFF7ED]', label: 'Unhealthy' };
   return { hex: '#DC2626', textClass: 'text-[#B91C1C]', bgSoftClass: 'bg-[#FEF2F2]', label: 'Severe' };

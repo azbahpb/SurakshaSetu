@@ -141,10 +141,10 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#7F416F]">
             Personal Financial Preparedness
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0B1B3B] mt-1.5">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#3A2859] mt-1.5">
             My Emergency Fund
           </h1>
           <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
@@ -153,7 +153,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
           </p>
         </div>
 
-        <span className="text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-3 py-1.5 rounded-lg self-start lg:self-auto">
+        <span className="text-xs font-semibold text-[#7F416F] bg-[#FDF0F7] border border-[#ECC7DC] px-3 py-1.5 rounded-lg self-start lg:self-auto">
           User-entered tracker · Stored locally
         </span>
       </div>
@@ -162,17 +162,17 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
       {fund.remindersEnabled && (
         <section
           aria-label="Monthly emergency savings reminder"
-          className="mb-8 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="mb-8 rounded-2xl bg-[#F3EEFC] border border-[#DED1F6] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-[#7652BA] text-white flex items-center justify-center shrink-0">
               <BellRing className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-[#1D4ED8]">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#7652BA]">
                 {fund.reminderFrequency} Savings Reminder · Day {fund.reminderDayOfMonth}
               </p>
-              <p className="mt-1 text-[15px] font-medium text-[#0B1B3B] leading-relaxed">
+              <p className="mt-1 text-[15px] font-medium text-[#3A2859] leading-relaxed">
                 Your monthly emergency savings reminder is here! Consider adding{' '}
                 <strong className="tabular-nums">{formatINR(fund.monthlyReminderAmount)}</strong> to
                 your emergency savings this month to help you prepare for unexpected situations.
@@ -185,7 +185,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
             onClick={() => {
               void handleTestReminder();
             }}
-            className="px-4 py-2.5 rounded-xl bg-white border border-[#93C5FD] text-[#1D4ED8] text-xs font-semibold hover:bg-[#DBEAFE]/40 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-white border border-[#C9B6F0] text-[#7652BA] text-xs font-semibold hover:bg-[#EBE2FA]/40 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
           >
             Preview Reminder
           </button>
@@ -194,10 +194,10 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
 
       {/* Savings Progress Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-        <div className="lg:col-span-8 rounded-2xl bg-[#0B1B3B] text-white shadow-elevated p-6 sm:p-8 flex flex-col justify-between">
+        <div className="lg:col-span-8 rounded-2xl bg-[#3A2859] text-white shadow-elevated p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#5EEAD4]">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#F4CBE0]">
                 <PiggyBank className="w-4 h-4" />
                 Self-Tracked Emergency Balance
               </span>
@@ -217,7 +217,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
 
             <div className="mt-5 h-3 w-full rounded-full bg-white/15 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#5EEAD4] transition-all duration-300"
+                className="h-full rounded-full bg-[#F4CBE0] transition-all duration-300"
                 style={{ width: `${totals.progressPct}%` }}
               />
             </div>
@@ -238,7 +238,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
             </div>
             <div>
               <p className="text-slate-400">Remaining Goal</p>
-              <p className="font-display text-lg font-semibold text-[#5EEAD4] mt-0.5 tabular-nums">
+              <p className="font-display text-lg font-semibold text-[#F4CBE0] mt-0.5 tabular-nums">
                 {formatINR(totals.remaining)}
               </p>
             </div>
@@ -248,10 +248,10 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
         {/* Privacy & Non-Custodial Guarantee */}
         <div className="lg:col-span-4 rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-6 flex flex-col justify-between">
           <div>
-            <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] text-[#0F766E] flex items-center justify-center mb-4">
+            <div className="w-10 h-10 rounded-xl bg-[#FDF0F7] text-[#7F416F] flex items-center justify-center mb-4">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+            <h2 className="font-display text-lg font-semibold text-[#3A2859]">
               Private &amp; User-Controlled
             </h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
@@ -274,7 +274,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
             onSubmit={handleAddEntry}
             className="rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-6 space-y-4"
           >
-            <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+            <h2 className="font-display text-lg font-semibold text-[#3A2859]">
               Record a Contribution or Withdrawal
             </h2>
 
@@ -284,8 +284,8 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                 onClick={() => setKindInput('deposit')}
                 className={`py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   kindInput === 'deposit'
-                    ? 'bg-white text-[#15803D] shadow-sm'
-                    : 'text-slate-600 hover:text-[#0B1B3B]'
+                    ? 'bg-white text-[#6F3560] shadow-sm'
+                    : 'text-slate-600 hover:text-[#3A2859]'
                 }`}
               >
                 <PlusCircle className="w-3.5 h-3.5" />
@@ -297,7 +297,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                 className={`py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   kindInput === 'withdrawal'
                     ? 'bg-white text-[#B45309] shadow-sm'
-                    : 'text-slate-600 hover:text-[#0B1B3B]'
+                    : 'text-slate-600 hover:text-[#3A2859]'
                 }`}
               >
                 <MinusCircle className="w-3.5 h-3.5" />
@@ -314,7 +314,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                   step="1"
                   value={amountInput}
                   onChange={(e) => setAmountInput(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] tabular-nums focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] tabular-nums focus:outline-none focus:border-[#7652BA]"
                   required
                 />
               </div>
@@ -324,7 +324,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                   type="date"
                   value={dateInput}
                   onChange={(e) => setDateInput(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                   required
                 />
               </div>
@@ -341,13 +341,13 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                     ? 'e.g., Transferred to separate savings account'
                     : 'e.g., Medical prescription or travel cost'
                 }
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#7652BA] text-white text-sm font-semibold hover:bg-[#6340A3] transition-colors cursor-pointer"
             >
               {kindInput === 'deposit' ? 'Save Deposit Entry' : 'Save Withdrawal Entry'}
             </button>
@@ -356,7 +356,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
           {/* Reminder & Goal Customization */}
           <div className="rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-6 space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+              <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                 Reminder &amp; Goal Settings
               </h2>
               <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
@@ -366,7 +366,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                   onChange={(e) =>
                     onChangeFund({ ...fund, remindersEnabled: e.target.checked })
                   }
-                  className="accent-[#1D4ED8] w-4 h-4"
+                  className="accent-[#7652BA] w-4 h-4"
                 />
                 Enabled
               </label>
@@ -388,7 +388,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                       targetAmount: Math.max(500, Number(e.target.value) || 500),
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
 
@@ -407,7 +407,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                       monthlyReminderAmount: Math.max(50, Number(e.target.value) || 50),
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
 
@@ -426,7 +426,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                       reminderDayOfMonth: Math.min(28, Math.max(1, Number(e.target.value) || 1)),
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
 
@@ -440,7 +440,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                       reminderFrequency: e.target.value as EmergencyFundState['reminderFrequency'],
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0B1B3B] bg-white focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#3A2859] bg-white focus:outline-none focus:border-[#7652BA]"
                 >
                   <option value="Monthly">Monthly</option>
                   <option value="Bi-weekly">Bi-weekly</option>
@@ -460,7 +460,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                       reminderChannel: e.target.value as EmergencyFundState['reminderChannel'],
                     })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#0B1B3B] bg-white focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-[#3A2859] bg-white focus:outline-none focus:border-[#7652BA]"
                 >
                   <option value="In-app">In-app banner &amp; toast</option>
                   <option value="Browser Push">Browser Push notification (when permitted)</option>
@@ -474,7 +474,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
         <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 shadow-elevated overflow-hidden">
           <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+              <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                 Contribution History
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -495,10 +495,10 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
               {fund.contributions.map((entry) => (
                 <div
                   key={entry.id}
-                  className="px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#FAFBFD] transition-colors"
+                  className="px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#FEF8FB] transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#0B1B3B] truncate">{entry.note}</p>
+                    <p className="text-sm font-medium text-[#3A2859] truncate">{entry.note}</p>
                     <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
                       {entry.date} · {entry.kind === 'deposit' ? 'Savings added' : 'Emergency use'}
                     </p>
@@ -507,7 +507,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                   <div className="flex items-center gap-3 shrink-0">
                     <span
                       className={`font-display text-base font-semibold tabular-nums ${
-                        entry.kind === 'deposit' ? 'text-[#15803D]' : 'text-[#B45309]'
+                        entry.kind === 'deposit' ? 'text-[#6F3560]' : 'text-[#B45309]'
                       }`}
                     >
                       {entry.kind === 'deposit' ? '+' : '−'}
@@ -532,7 +532,7 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
       {/* Emergency Expense Guide */}
       <section>
         <div className="mb-5">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1B3B]">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#3A2859]">
             What an Emergency Fund Can Help Cover
           </h2>
           <p className="text-sm text-slate-600 mt-1">
@@ -548,11 +548,11 @@ export const EmergencyFundPage: React.FC<EmergencyFundPageProps> = ({
                 key={item.title}
                 className="rounded-2xl bg-white border border-slate-200/90 p-5 flex flex-col gap-3"
               >
-                <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#F3EEFC] text-[#7652BA] flex items-center justify-center">
                   <Icon className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-[#0B1B3B]">{item.title}</h3>
+                  <h3 className="text-sm font-semibold text-[#3A2859]">{item.title}</h3>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">{item.detail}</p>
                 </div>
               </div>

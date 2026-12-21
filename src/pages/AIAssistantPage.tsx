@@ -1,3 +1,4 @@
+import { apiUrl } from '../services/apiConfig';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Languages,
@@ -14,6 +15,10 @@ import {
   VolumeX,
   WifiOff,
   ShieldAlert,
+  BookOpen,
+  Check,
+  Copy,
+  ExternalLink,
 } from 'lucide-react';
 import type {
   AirQualityData,
@@ -105,6 +110,9 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [ttsWarning, setTtsWarning] = useState<string | null>(null);
+  const [answerLength, setAnswerLength] = useState<'short' | 'detailed'>('short');
+  const [accessibilityMode, setAccessibilityMode] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -239,7 +247,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
 
     setSpeakingMessageId(msg.id);
     try {
-      const res = await fetch('/api/assistant/tts', {
+      const res = await fetch(apiUrl('/api/assistant/tts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -338,7 +346,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
       .join(' | ');
 
     try {
-      const response = await fetch('/api/assistant', {
+      const response = await fetch(apiUrl('/api/assistant'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -349,6 +357,8 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
           weatherContext,
           hazardsContext,
           emergencyContactsCount: emergencyContacts.length,
+          answerLength,
+          accessibilityMode,
           history: nextHistory.slice(-6).map((m) => ({
             role: m.role,
             text: m.text,
@@ -370,6 +380,10 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
         translatedUserText: data.translatedUserText || undefined,
         isUrgentEmergency: Boolean(data.isUrgentEmergency),
         emergencyActionTip: data.emergencyActionTip || undefined,
+        answerMode: typeof data.answerMode === 'string' ? data.answerMode : undefined,
+        sourceCitations: Array.isArray(data.sourceCitations) ? data.sourceCitations : undefined,
+        knowledgeConfidence:
+          data.knowledgeConfidence === 'grounded-official' ? 'grounded-official' : 'general-ai',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
@@ -560,7 +574,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
           setIsTranscribing(true);
           try {
             const audioBase64 = await blobToBase64(blob);
-            const res = await fetch('/api/assistant/transcribe', {
+            const res = await fetch(apiUrl('/api/assistant/transcribe'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -641,26 +655,47 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
       {/* Header & Controls */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <p className="text-xs font-semibold text-[#0F766E]">
-            Action to Precaution · Multilingual Voice Assistant
+          <p className="text-xs font-semibold text-[#7F416F]">
+            Action to Precaution · Your Intelligent Disaster Preparedness Companion
           </p>
-          <h1 className="font-display mt-1.5 text-3xl sm:text-[34px] font-bold tracking-[-0.025em] text-[#0B1B3B]">
-            SurakshaSetu AI Assistant
+          <h1 className="font-display mt-1.5 text-3xl sm:text-[34px] font-bold tracking-[-0.025em] text-[#3A2859]">
+            SURAKSHA AI Assistant
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 max-w-2xl leading-relaxed">
-            Speak or type in any supported Indian language. Get calm, practical, step-by-step
-            guidance read aloud and displayed clearly.
+            India-focused preparedness assistant grounded in NDMA, IMD, CWC, INCOIS &amp; MoHFW
+            reference guidance. Speak or type in any supported Indian language.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setAnswerLength((v) => (v === 'short' ? 'detailed' : 'short'))}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E7CFE0] text-[#3A2859] font-medium hover:bg-[#F7EBF3] cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#7652BA]" />
+            {answerLength === 'short' ? 'Short answers' : 'Detailed answers'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAccessibilityMode((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border font-medium transition-colors cursor-pointer ${
+              accessibilityMode
+                ? 'bg-[#F3EEFC] border-[#DED1F6] text-[#7652BA]'
+                : 'bg-white border-[#E7CFE0] text-slate-600 hover:bg-[#F7EBF3]'
+            }`}
+          >
+            Elderly / Simple Mode {accessibilityMode ? 'On' : 'Off'}
+          </button>
+
           <button
             type="button"
             onClick={onOpenLocationPicker}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-[#0B1B3B] font-medium hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E7CFE0] text-[#3A2859] font-medium hover:bg-[#F7EBF3] cursor-pointer"
           >
-            <MapPin className="w-3.5 h-3.5 text-[#1D4ED8]" />
-            Context: {location.name}
+            <MapPin className="w-3.5 h-3.5 text-[#7652BA]" />
+            {location.name}
           </button>
 
           <button
@@ -669,10 +704,10 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
               if (autoSpeak) handleStopSpeaking();
               setAutoSpeak((v) => !v);
             }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border font-medium transition-colors cursor-pointer ${
               autoSpeak
-                ? 'bg-[#F0FDFA] border-[#99F6E4] text-[#0F766E]'
-                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                ? 'bg-[#FDF0F7] border-[#ECC7DC] text-[#7F416F]'
+                : 'bg-white border-[#E7CFE0] text-slate-600 hover:bg-[#F7EBF3]'
             }`}
           >
             {autoSpeak ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -682,7 +717,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
           <button
             type="button"
             onClick={handleClearChat}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#B91C1C] hover:border-[#FECACA] font-medium transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E7CFE0] text-slate-600 hover:text-[#B91C1C] hover:border-[#FECACA] font-medium transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Clear chat
@@ -697,14 +732,14 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
             htmlFor="spoken-lang-select"
             className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 mb-1.5"
           >
-            <Mic className="w-3.5 h-3.5 text-[#1D4ED8]" />
+            <Mic className="w-3.5 h-3.5 text-[#7652BA]" />
             Language you speak / type
           </label>
           <select
             id="spoken-lang-select"
             value={spokenLang}
             onChange={(e) => setSpokenLang(e.target.value as LanguageCode)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm font-medium text-[#0B1B3B] focus:border-[#1D4ED8] focus:outline-none"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7EBF3] text-sm font-medium text-[#3A2859] focus:border-[#7652BA] focus:outline-none"
           >
             {SUPPORTED_LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -719,14 +754,14 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
             htmlFor="response-lang-select"
             className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 mb-1.5"
           >
-            <Languages className="w-3.5 h-3.5 text-[#0F766E]" />
+            <Languages className="w-3.5 h-3.5 text-[#7F416F]" />
             Language for AI reply &amp; voice playback
           </label>
           <select
             id="response-lang-select"
             value={responseLang}
             onChange={(e) => handleChangeResponseLanguage(e.target.value as LanguageCode)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm font-medium text-[#0B1B3B] focus:border-[#1D4ED8] focus:outline-none"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F7EBF3] text-sm font-medium text-[#3A2859] focus:border-[#7652BA] focus:outline-none"
           >
             {SUPPORTED_LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -756,7 +791,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
       {/* Main Conversational Panel */}
       <div className="rounded-3xl bg-white border border-slate-200 shadow-elevated flex flex-col overflow-hidden min-h-[500px]">
         {/* Chat Messages */}
-        <div className="flex-1 p-5 sm:p-7 space-y-5 overflow-y-auto max-h-[520px] bg-[#FAFBFD]">
+        <div className="flex-1 p-5 sm:p-7 space-y-5 overflow-y-auto max-h-[520px] bg-[#FEF8FB]">
           {messages.map((msg) => {
             const isUser = msg.role === 'user';
             const isSpeakingThis = speakingMessageId === msg.id;
@@ -769,7 +804,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
                 <div
                   className={`max-w-[88%] sm:max-w-[78%] rounded-2xl px-5 py-3.5 text-[15px] leading-relaxed whitespace-pre-wrap ${
                     isUser
-                      ? 'bg-[#1D4ED8] text-white rounded-br-md'
+                      ? 'bg-[#7652BA] text-white rounded-br-md'
                       : msg.isError
                       ? 'bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] rounded-bl-md'
                       : 'bg-white border border-slate-200 text-[#0F172A] shadow-sm rounded-bl-md'
@@ -803,16 +838,51 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
                     </div>
                   )}
 
+                  {msg.answerMode && msg.answerMode !== 'GENERAL' && (
+                    <div className="mb-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#F3EEFC] border border-[#DED1F6] text-[10px] font-bold tracking-wide text-[#573691]">
+                      {msg.answerMode}
+                    </div>
+                  )}
+
                   {msg.translatedUserText && (
                     <p className="text-xs text-slate-500 mb-2 pb-2 border-b border-slate-100">
                       Understood as: &ldquo;{msg.translatedUserText}&rdquo;
                     </p>
                   )}
 
-                  <p>{msg.text}</p>
+                  <p className="whitespace-pre-line">{msg.text}</p>
+
+                  {!isUser && !msg.isError && msg.sourceCitations && msg.sourceCitations.length > 0 && (
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#7F416F]">
+                        Grounded Official Reference Sources
+                      </p>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {msg.sourceCitations.map((cite) => (
+                          <a
+                            key={cite.id}
+                            href={cite.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-start justify-between gap-2 rounded-lg bg-[#FDF2F6] border border-[#E7CFE0] px-2.5 py-1.5 hover:border-[#7652BA]/50 transition-colors"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-semibold text-[#3A2859] truncate">
+                                {cite.title}
+                              </p>
+                              <p className="text-[10px] text-slate-600 truncate">
+                                {cite.publisher} · {cite.section}
+                              </p>
+                            </div>
+                            <ExternalLink className="w-3 h-3 text-[#7652BA] shrink-0 mt-0.5" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <div className="mt-1.5 px-1 flex items-center gap-3 text-[11px] text-slate-500">
+                <div className="mt-1.5 px-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
                   <span className="tabular-nums">{msg.timestamp}</span>
                   {!isUser && !msg.isError && (
                     <>
@@ -832,11 +902,39 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
                           onClick={() => {
                             void handlePlayMessage(msg);
                           }}
-                          className="inline-flex items-center gap-1 text-[#1D4ED8] font-semibold hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[#7652BA] font-semibold hover:underline cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Listen / Replay
                         </button>
+                      )}
+                      <span aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(msg.text);
+                          setCopiedId(msg.id);
+                          window.setTimeout(() => setCopiedId(null), 1800);
+                        }}
+                        className="inline-flex items-center gap-1 text-slate-600 hover:text-[#3A2859] font-medium cursor-pointer"
+                      >
+                        {copiedId === msg.id ? (
+                          <>
+                            <Check className="w-3 h-3 text-[#7F416F]" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                      {msg.knowledgeConfidence === 'grounded-official' && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-[#7F416F] font-medium">Official Reference</span>
+                        </>
                       )}
                     </>
                   )}
@@ -848,7 +946,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
           {isSending && (
             <div className="flex items-start">
               <div className="rounded-2xl rounded-bl-md bg-white border border-slate-200 px-5 py-3.5 text-sm text-slate-600 inline-flex items-center gap-2.5 shadow-sm">
-                <Loader2 className="w-4 h-4 text-[#1D4ED8] animate-spin" />
+                <Loader2 className="w-4 h-4 text-[#7652BA] animate-spin" />
                 <span>Preparing calm safety guidance...</span>
               </div>
             </div>
@@ -868,7 +966,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
                 onClick={() => {
                   void sendMessage(prompt, responseLang);
                 }}
-                className="text-left px-3 py-1.5 rounded-lg bg-[#F1F5F9] hover:bg-[#EFF6FF] hover:text-[#1D4ED8] text-xs font-medium text-slate-700 transition-colors cursor-pointer disabled:opacity-60"
+                className="text-left px-3 py-1.5 rounded-lg bg-[#EFE0EC] hover:bg-[#F3EEFC] hover:text-[#7652BA] text-xs font-medium text-slate-700 transition-colors cursor-pointer disabled:opacity-60"
               >
                 {prompt}
               </button>
@@ -901,8 +999,8 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
               isListening
                 ? 'bg-[#DC2626] text-white shadow-[0_0_0_6px_rgba(220,38,38,0.16)] animate-pulse'
                 : isTranscribing
-                ? 'bg-[#1D4ED8] text-white'
-                : 'bg-[#0B1B3B] text-white hover:bg-[#132954]'
+                ? 'bg-[#7652BA] text-white'
+                : 'bg-[#3A2859] text-white hover:bg-[#4C3572]'
             }`}
             aria-label={
               isTranscribing
@@ -924,7 +1022,7 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
             ) : isListening ? (
               <MicOff className="w-5 h-5" />
             ) : (
-              <Mic className="w-5 h-5 text-[#5EEAD4]" />
+              <Mic className="w-5 h-5 text-[#F4CBE0]" />
             )}
           </button>
 
@@ -939,13 +1037,13 @@ export const AIAssistantPage: React.FC<AIAssistantPageProps> = ({
                 ? `Recording in ${getLanguageOption(spokenLang).name} — tap red mic to stop & send`
                 : `Type your question or press the microphone (${getLanguageOption(spokenLang).nativeName})`
             }
-            className="flex-1 min-w-0 px-4 py-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] text-[15px] text-[#0F172A] placeholder:text-slate-400 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
+            className="flex-1 min-w-0 px-4 py-3.5 rounded-2xl border border-slate-200 bg-[#F7EBF3] text-[15px] text-[#0F172A] placeholder:text-slate-400 focus:border-[#7652BA] focus:bg-white focus:outline-none"
           />
 
           <button
             type="submit"
             disabled={isSending || !inputText.trim()}
-            className="h-12 px-5 rounded-2xl bg-[#1D4ED8] text-white font-semibold text-sm inline-flex items-center gap-2 hover:bg-[#1E40AF] disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
+            className="h-12 px-5 rounded-2xl bg-[#7652BA] text-white font-semibold text-sm inline-flex items-center gap-2 hover:bg-[#6340A3] disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
             aria-label="Send message"
           >
             <Send className="w-4 h-4" />

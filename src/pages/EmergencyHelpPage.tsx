@@ -1,3 +1,4 @@
+import { apiUrl } from '../services/apiConfig';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bell,
@@ -35,6 +36,7 @@ import type {
 import { HAZARD_META, RISK_STYLES } from '../services/surakshaData';
 import { PREPAREDNESS_GUIDES } from '../services/phase2Storage';
 import { buildCalmAlertsForLocation } from '../services/smsAlertService';
+import { INDIA_NATIONAL_HELPLINES, OFFLINE_MEDICAL_STORES } from '../data/indiaPreparednessData';
 
 interface EmergencyHelpPageProps {
   location: UserLocation;
@@ -107,18 +109,42 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
   const [reportDetails, setReportDetails] = useState('');
   const [reportNotice, setReportNotice] = useState<string | null>(null);
 
-  // SMS live capability check
+  // SMS live capability check & delivery log
   const [smsStatus, setSmsStatus] = useState<{
     loaded: boolean;
     configured: boolean;
-    provider: 'twilio' | 'msg91' | 'webhook' | 'none';
+    provider: 'twilio' | 'msg91' | 'exotel' | 'webhook' | 'none';
   }>({ loaded: false, configured: false, provider: 'none' });
   const [sendingAlertId, setSendingAlertId] = useState<string | null>(null);
   const [alertSendFeedback, setAlertSendFeedback] = useState<{ id: string; text: string; ok: boolean } | null>(null);
+  const [smsHistory, setSmsHistory] = useState<
+    Array<{
+      id: string;
+      timestamp: string;
+      kind: string;
+      provider: string;
+      mode: string;
+      recipientCount: number;
+      status: string;
+      locationLabel: string;
+      summary: string;
+    }>
+  >([]);
+
+  const refreshSmsHistory = () => {
+    fetch(apiUrl('/api/alerts/history'))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.records)) setSmsHistory(data.records);
+      })
+      .catch(() => {
+        // Ignore offline history fetch errors
+      });
+  };
 
   useEffect(() => {
     let active = true;
-    fetch('/api/health')
+    fetch(apiUrl('/api/health'))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
@@ -132,6 +158,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
         if (!active) return;
         setSmsStatus({ loaded: true, configured: false, provider: 'none' });
       });
+    refreshSmsHistory();
     return () => {
       active = false;
     };
@@ -245,7 +272,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
 
     setSosDispatching(true);
     try {
-      const res = await fetch('/api/alerts/send', {
+      const res = await fetch(apiUrl('/api/alerts/send'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -346,7 +373,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
     }
     setSendingAlertId(alertId);
     try {
-      const res = await fetch('/api/alerts/send', {
+      const res = await fetch(apiUrl('/api/alerts/send'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -423,10 +450,10 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[#0F766E]">
+          <p className="text-xs font-semibold text-[#7F416F]">
             Action to Precaution · Emergency Readiness
           </p>
-          <h1 className="font-display mt-1.5 text-3xl sm:text-[34px] font-bold tracking-[-0.025em] text-[#0B1B3B]">
+          <h1 className="font-display mt-1.5 text-3xl sm:text-[34px] font-bold tracking-[-0.025em] text-[#3A2859]">
             Emergency Assistant &amp; Safety Alerts
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 max-w-2xl leading-relaxed">
@@ -476,7 +503,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
               aria-selected={active}
               onClick={() => setActiveTab(tab.id as 'sos' | 'alerts' | 'offline')}
               className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                active ? 'bg-white text-[#0B1B3B] shadow-sm' : 'text-slate-600 hover:text-[#0B1B3B]'
+                active ? 'bg-white text-[#3A2859] shadow-sm' : 'text-slate-600 hover:text-[#3A2859]'
               }`}
             >
               {tab.label}
@@ -489,7 +516,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
       {activeTab === 'sos' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Prominent SOS Card */}
-          <div className="lg:col-span-5 rounded-3xl bg-[#0B1B3B] text-white p-6 sm:p-8 shadow-elevated space-y-6">
+          <div className="lg:col-span-5 rounded-3xl bg-[#3A2859] text-white p-6 sm:p-8 shadow-elevated space-y-6">
             <div>
               <p className="text-xs font-semibold text-[#FCA5A5]">
                 Immediate Personal Assistance
@@ -514,7 +541,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
             <div className="rounded-xl bg-white/8 p-4 space-y-2 text-xs">
               <div className="flex items-center justify-between text-slate-300">
                 <span className="inline-flex items-center gap-1.5 font-medium">
-                  <MapPin className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#F4CBE0]" />
                   Current location attached
                 </span>
                 <button
@@ -522,7 +549,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   onClick={() => {
                     void onRequestGps();
                   }}
-                  className="text-[#5EEAD4] font-semibold hover:underline cursor-pointer"
+                  className="text-[#F4CBE0] font-semibold hover:underline cursor-pointer"
                 >
                   Update GPS
                 </button>
@@ -554,7 +581,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                 }}
                 className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white/12 hover:bg-white/20 text-xs font-semibold transition-colors cursor-pointer"
               >
-                {copiedMsg ? <ClipboardCheck className="w-3.5 h-3.5 text-[#5EEAD4]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedMsg ? <ClipboardCheck className="w-3.5 h-3.5 text-[#F4CBE0]" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedMsg ? 'Copied!' : 'Copy Message'}
               </button>
             </div>
@@ -562,7 +589,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
             {groupSmsHref && (
               <a
                 href={groupSmsHref}
-                className="w-full py-2.5 px-3 rounded-xl bg-[#0F766E] hover:bg-[#0D9488] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 px-3 rounded-xl bg-[#7F416F] hover:bg-[#A86495] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 Send Group SMS via Phone ({emergencyContacts.length} contact{emergencyContacts.length === 1 ? '' : 's'})
@@ -590,7 +617,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
                       {sosResult.mode === 'demo' ? 'DEMO — NOT SENT' : 'LIVE PROVIDER'}
                     </span>
-                    <h3 className="font-display text-base font-bold text-[#0B1B3B]">
+                    <h3 className="font-display text-base font-bold text-[#3A2859]">
                       SOS Dispatch Status
                     </h3>
                   </div>
@@ -608,9 +635,9 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
 
                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
                   {sosResult.results.map((r) => (
-                    <div key={`${r.name}-${r.phone}`} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-[#FAFBFD]">
+                    <div key={`${r.name}-${r.phone}`} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-[#FEF8FB]">
                       <div>
-                        <p className="font-semibold text-[#0B1B3B]">
+                        <p className="font-semibold text-[#3A2859]">
                           {r.name} · <span className="font-normal text-slate-500">{r.relationship}</span>
                         </p>
                         <p className="text-slate-500">{r.detail}</p>
@@ -618,13 +645,13 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                       <div className="flex items-center gap-2">
                         <a
                           href={`tel:${sanitizePhoneUri(r.phone)}`}
-                          className="px-2.5 py-1 rounded-lg bg-[#0B1B3B] text-white font-semibold"
+                          className="px-2.5 py-1 rounded-lg bg-[#3A2859] text-white font-semibold"
                         >
                           Call
                         </a>
                         <a
                           href={`sms:${sanitizePhoneUri(r.phone)}?body=${encodeURIComponent(sosMessage)}`}
-                          className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[#0B1B3B] font-semibold"
+                          className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[#3A2859] font-semibold"
                         >
                           Open SMS
                         </a>
@@ -637,7 +664,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('community')}
-                    className="w-full py-2.5 rounded-xl bg-[#0B1B3B] text-white text-xs font-semibold hover:bg-[#132954] transition-colors cursor-pointer"
+                    className="w-full py-2.5 rounded-xl bg-[#3A2859] text-white text-xs font-semibold hover:bg-[#4C3572] transition-colors cursor-pointer"
                   >
                     Also queue via Community Connect (Message Relay) →
                   </button>
@@ -648,7 +675,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
             <div className="rounded-2xl bg-white border border-slate-200 shadow-elevated p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-xl font-bold text-[#0B1B3B]">
+                  <h2 className="font-display text-xl font-bold text-[#3A2859]">
                     Your Emergency Contacts
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -664,7 +691,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     setContactRel('Family');
                     setShowContactForm((v) => !v);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] transition-colors shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7652BA] text-white text-xs font-semibold hover:bg-[#6340A3] transition-colors shrink-0 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Add Contact
@@ -674,7 +701,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
               {showContactForm && (
                 <form
                   onSubmit={handleSaveContact}
-                  className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-3"
+                  className="rounded-xl bg-[#F7EBF3] border border-slate-200 p-4 space-y-3"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input
@@ -682,21 +709,21 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
                       placeholder="Full name"
-                      className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm focus:border-[#1D4ED8] focus:outline-none"
+                      className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm focus:border-[#7652BA] focus:outline-none"
                     />
                     <input
                       type="tel"
                       value={contactPhone}
                       onChange={(e) => setContactPhone(e.target.value)}
                       placeholder="Phone number"
-                      className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm focus:border-[#1D4ED8] focus:outline-none"
+                      className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm focus:border-[#7652BA] focus:outline-none"
                     />
                     <input
                       type="text"
                       value={contactRel}
                       onChange={(e) => setContactRel(e.target.value)}
                       placeholder="Relationship (e.g., Mother)"
-                      className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm focus:border-[#1D4ED8] focus:outline-none"
+                      className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm focus:border-[#7652BA] focus:outline-none"
                     />
                   </div>
                   {contactFormError && (
@@ -712,7 +739,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-lg bg-[#0B1B3B] text-white text-xs font-semibold hover:bg-[#132954] cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-[#3A2859] text-white text-xs font-semibold hover:bg-[#4C3572] cursor-pointer"
                     >
                       {editingId ? 'Update Contact' : 'Save Contact'}
                     </button>
@@ -723,7 +750,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
               {emergencyContacts.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center space-y-2">
                   <Users className="w-7 h-7 text-slate-400 mx-auto" />
-                  <p className="text-sm font-medium text-[#0B1B3B]">
+                  <p className="text-sm font-medium text-[#3A2859]">
                     No emergency contacts saved yet
                   </p>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -734,9 +761,9 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
               ) : (
                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
                   {emergencyContacts.map((c) => (
-                    <div key={c.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAFBFD]">
+                    <div key={c.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FEF8FB]">
                       <div>
-                        <p className="text-sm font-semibold text-[#0B1B3B]">
+                        <p className="text-sm font-semibold text-[#3A2859]">
                           {c.name}{' '}
                           <span className="text-xs font-normal text-slate-500">· {c.relationship}</span>
                         </p>
@@ -748,14 +775,14 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                       <div className="flex flex-wrap items-center gap-2">
                         <a
                           href={`tel:${sanitizePhoneUri(c.phone)}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold hover:bg-[#0D9488]"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#7F416F] text-white text-xs font-semibold hover:bg-[#A86495]"
                         >
                           <PhoneCall className="w-3.5 h-3.5" />
                           Call
                         </a>
                         <a
                           href={`sms:${sanitizePhoneUri(c.phone)}?body=${encodeURIComponent(sosMessage)}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-[#0B1B3B] text-xs font-semibold hover:bg-slate-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-[#3A2859] text-xs font-semibold hover:bg-slate-50"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           SMS
@@ -792,15 +819,15 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
           <div className="rounded-2xl bg-white border border-slate-200 shadow-elevated p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-1.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-xl font-bold text-[#0B1B3B]">
+                <h2 className="font-display text-xl font-bold text-[#3A2859]">
                   Location-Based Safety Alerts
                 </h2>
                 {smsStatus.configured ? (
-                  <span className="text-[11px] font-bold text-[#166534] bg-[#F0FDF4] border border-[#BBF7D0] px-2 py-0.5 rounded uppercase">
+                  <span className="text-[11px] font-bold text-[#632C55] bg-[#FDECF5] border border-[#EBC3DA] px-2 py-0.5 rounded uppercase">
                     LIVE SMS ACTIVE · {smsStatus.provider}
                   </span>
                 ) : (
-                  <span className="text-[11px] font-bold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] px-2 py-0.5 rounded">
+                  <span className="text-[11px] font-bold text-[#7652BA] bg-[#F3EEFC] border border-[#DED1F6] px-2 py-0.5 rounded">
                     PHONE SMS READY
                   </span>
                 )}
@@ -818,24 +845,24 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                 onClick={() => {
                   void handleEnablePush();
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-[#0B1B3B] hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-[#3A2859] hover:bg-slate-50 cursor-pointer"
               >
-                <Bell className="w-4 h-4 text-[#1D4ED8]" />
+                <Bell className="w-4 h-4 text-[#7652BA]" />
                 {notificationPrefs.pushNotifications ? 'Push Enabled' : 'Enable Browser Push'}
               </button>
               <button
                 type="button"
                 onClick={handleSendTestAlert}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1B3B] text-white text-xs font-semibold hover:bg-[#132954] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3A2859] text-white text-xs font-semibold hover:bg-[#4C3572] cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                <Send className="w-3.5 h-3.5 text-[#F4CBE0]" />
                 Preview Test Alert
               </button>
             </div>
           </div>
 
           {(testAlertBanner || pushStatusMsg) && (
-            <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-3 text-xs text-[#1E3A8A] flex items-center justify-between gap-4">
+            <div className="rounded-xl bg-[#F3EEFC] border border-[#DED1F6] px-4 py-3 text-xs text-[#573691] flex items-center justify-between gap-4">
               <span>{testAlertBanner || pushStatusMsg}</span>
               <button
                 type="button"
@@ -843,7 +870,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   setTestAlertBanner(null);
                   setPushStatusMsg(null);
                 }}
-                className="text-[#1E3A8A] cursor-pointer"
+                className="text-[#573691] cursor-pointer"
                 aria-label="Dismiss notice"
               >
                 <X className="w-4 h-4" />
@@ -879,7 +906,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   className="rounded-2xl bg-white border border-slate-200 p-4 flex items-start justify-between gap-3 cursor-pointer"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-[#0B1B3B]">{item.label}</p>
+                    <p className="text-sm font-semibold text-[#3A2859]">{item.label}</p>
                     <p className="text-xs text-slate-500 mt-0.5">{item.desc}</p>
                   </div>
                   <input
@@ -888,7 +915,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     onChange={(e) =>
                       onChangePrefs({ ...notificationPrefs, [item.key]: e.target.checked })
                     }
-                    className="mt-1 w-4 h-4 accent-[#1D4ED8]"
+                    className="mt-1 w-4 h-4 accent-[#7652BA]"
                   />
                 </label>
               );
@@ -908,13 +935,13 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`font-semibold ${style.textClass}`}>{style.label}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#0B1B3B]">
+                      <span className="font-semibold text-[#3A2859]">
                         {HAZARD_META[alert.hazardType].shortLabel}
                       </span>
                       {alert.isFamilyAlert && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-[#0F766E] font-semibold">
+                          <span className="text-[#7F416F] font-semibold">
                             Family Proximity (Shared only)
                           </span>
                         </>
@@ -925,24 +952,24 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     <span className="tabular-nums">{alert.timestamp}</span>
                   </div>
 
-                  <h3 className="font-display text-lg font-semibold text-[#0B1B3B]">
+                  <h3 className="font-display text-lg font-semibold text-[#3A2859]">
                     {alert.title}
                   </h3>
 
-                  <p className="text-sm text-slate-700 leading-relaxed bg-[#F8FAFC] border border-slate-200/70 rounded-xl px-4 py-3">
+                  <p className="text-sm text-slate-700 leading-relaxed bg-[#F7EBF3] border border-slate-200/70 rounded-xl px-4 py-3">
                     {alert.message}
                   </p>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600 pt-1">
                     <div>
-                      <strong className="text-[#0B1B3B]">Affected area:</strong> {alert.affectedLocation}
+                      <strong className="text-[#3A2859]">Affected area:</strong> {alert.affectedLocation}
                       {typeof alert.distanceKm === 'number' ? ` (${alert.distanceKm} km away)` : ''}
                     </div>
                     <div>
-                      <strong className="text-[#0B1B3B]">Timing:</strong> {alert.timing}
+                      <strong className="text-[#3A2859]">Timing:</strong> {alert.timing}
                     </div>
                     <div>
-                      <strong className="text-[#0B1B3B]">Nearest safe hub:</strong> {alert.nearestSafeLocation}
+                      <strong className="text-[#3A2859]">Nearest safe hub:</strong> {alert.nearestSafeLocation}
                     </div>
                   </div>
 
@@ -961,7 +988,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                                 .join(',')}?body=${encodeURIComponent(alert.message)}`
                             : `sms:?body=${encodeURIComponent(alert.message)}`
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold hover:bg-[#0D9488]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7F416F] text-white text-xs font-semibold hover:bg-[#A86495]"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         Send via Phone SMS
@@ -973,9 +1000,9 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                           onClick={() => {
                             void handleSendAlertSms(alert.id, alert.message);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1B3B] text-white text-xs font-semibold hover:bg-[#132954] disabled:opacity-60 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3A2859] text-white text-xs font-semibold hover:bg-[#4C3572] disabled:opacity-60 cursor-pointer"
                         >
-                          <Send className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                          <Send className="w-3.5 h-3.5 text-[#F4CBE0]" />
                           {sendingAlertId === alert.id ? 'Sending...' : 'Send Live SMS'}
                         </button>
                       )}
@@ -985,7 +1012,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     <p
                       className={`text-xs rounded-lg px-3 py-2 ${
                         alertSendFeedback.ok
-                          ? 'bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534]'
+                          ? 'bg-[#FDECF5] border border-[#EBC3DA] text-[#632C55]'
                           : 'bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E]'
                       }`}
                     >
@@ -997,10 +1024,61 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
             })}
           </div>
 
+          {/* SMS Delivery Log */}
+          <div className="rounded-2xl bg-white border border-[#E7CFE0] p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-base font-bold text-[#3A2859]">
+                SMS Delivery Records
+              </h3>
+              <button
+                type="button"
+                onClick={refreshSmsHistory}
+                className="text-xs font-semibold text-[#7652BA] hover:underline cursor-pointer"
+              >
+                Refresh log
+              </button>
+            </div>
+            {smsHistory.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                No server SMS dispatches recorded in this session yet. Use &ldquo;Send via Phone
+                SMS&rdquo; on any alert card or trigger an SOS to see delivery records here.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100 border border-[#E7CFE0] rounded-xl overflow-hidden">
+                {smsHistory.slice(0, 6).map((rec) => (
+                  <div key={rec.id} className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs bg-[#FEF8FB]">
+                    <div>
+                      <span className="font-semibold text-[#3A2859] uppercase">{rec.kind}</span>{' '}
+                      <span className="text-slate-500">
+                        · {rec.recipientCount} contact{rec.recipientCount === 1 ? '' : 's'} · {rec.locationLabel || 'Local'}
+                      </span>
+                      <p className="text-[11px] text-slate-600 mt-0.5">{rec.summary}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          rec.status === 'submitted'
+                            ? 'bg-[#FDECF5] text-[#632C55]'
+                            : rec.status === 'failed'
+                            ? 'bg-[#FEF2F2] text-[#991B1B]'
+                            : 'bg-[#FFFBEB] text-[#92400E]'
+                        }`}
+                      >
+                        {rec.status}
+                      </span>
+                      <p className="text-[10px] text-slate-400 mt-0.5 tabular-nums">{rec.timestamp}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <p className="text-xs text-slate-500 leading-relaxed">
             Safety governance: Critical public alerts are never automatically broadcast without
             authorised human verification. Family notifications are only shown for members whose
-            location is actively shared.
+            location is actively shared. Server SMS supports Twilio, MSG91, Exotel, or a public
+            HTTPS webhook (configured in Settings &gt; Secrets).
           </p>
         </div>
       )}
@@ -1013,7 +1091,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
               ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
               : isLowInternet
               ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
-              : 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
+              : 'bg-[#FDECF5] border-[#EBC3DA] text-[#632C55]'
           }`}>
             <div className="flex items-start gap-3">
               {isOffline ? (
@@ -1039,7 +1117,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
           {/* Transparent Available vs Needs Internet */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
-              <h2 className="font-display text-base font-bold text-[#15803D]">
+              <h2 className="font-display text-base font-bold text-[#6F3560]">
                 Available Offline
               </h2>
               <ul className="space-y-2 text-sm text-slate-700">
@@ -1051,7 +1129,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   'Preparing & queuing hazard reports to review when online',
                 ].map((line) => (
                   <li key={line} className="flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
+                    <ShieldCheck className="w-4 h-4 text-[#8F4E7E] shrink-0 mt-0.5" />
                     <span>{line}</span>
                   </li>
                 ))}
@@ -1081,7 +1159,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
           {/* Saved Safe Locations + Offline Report Queue */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
-              <h2 className="font-display text-lg font-bold text-[#0B1B3B]">
+              <h2 className="font-display text-lg font-bold text-[#3A2859]">
                 Saved Safe Locations
               </h2>
               <form onSubmit={handleAddSafeLocation} className="space-y-2.5">
@@ -1090,7 +1168,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   value={newSafeName}
                   onChange={(e) => setNewSafeName(e.target.value)}
                   placeholder="Save a nearby hospital, school, or shelter..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
                 />
                 <div className="flex gap-2">
                   <input
@@ -1098,11 +1176,11 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     value={newSafeNote}
                     onChange={(e) => setNewSafeNote(e.target.value)}
                     placeholder="Short landmark or access note (optional)"
-                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#0B1B3B] text-white text-xs font-semibold hover:bg-[#132954] shrink-0 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#3A2859] text-white text-xs font-semibold hover:bg-[#4C3572] shrink-0 cursor-pointer"
                   >
                     Save
                   </button>
@@ -1113,7 +1191,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                 {safeLocations.map((loc) => (
                   <div key={loc.id} className="p-3.5 flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-[#0B1B3B]">{loc.name}</p>
+                      <p className="text-sm font-semibold text-[#3A2859]">{loc.name}</p>
                       <p className="text-xs text-slate-500 mt-0.5">{loc.category} · {loc.note}</p>
                     </div>
                     <button
@@ -1131,7 +1209,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
 
             <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
               <div>
-                <h2 className="font-display text-lg font-bold text-[#0B1B3B]">
+                <h2 className="font-display text-lg font-bold text-[#3A2859]">
                   Offline Report Queue
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1146,13 +1224,13 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   value={reportTitle}
                   onChange={(e) => setReportTitle(e.target.value)}
                   placeholder="Short report title (e.g., Blocked subway lane)"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <select
                     value={reportHazard}
                     onChange={(e) => setReportHazard(e.target.value as HazardType)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:border-[#7652BA] focus:outline-none"
                   >
                     {Object.entries(HAZARD_META).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -1165,7 +1243,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                     value={reportLocationText}
                     onChange={(e) => setReportLocationText(e.target.value)}
                     placeholder="Locality / landmark"
-                    className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
                   />
                 </div>
                 <textarea
@@ -1173,18 +1251,18 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   value={reportDetails}
                   onChange={(e) => setReportDetails(e.target.value)}
                   placeholder="Brief factual observation..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm resize-none focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm resize-none focus:border-[#7652BA] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-[#0F766E] text-white text-xs font-semibold hover:bg-[#0D9488] cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#7F416F] text-white text-xs font-semibold hover:bg-[#A86495] cursor-pointer"
                 >
                   Save to Offline Queue
                 </button>
               </form>
 
               {reportNotice && (
-                <p className="text-xs text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] rounded-lg px-3 py-2">
+                <p className="text-xs text-[#7F416F] bg-[#FDF0F7] border border-[#ECC7DC] rounded-lg px-3 py-2">
                   {reportNotice}
                 </p>
               )}
@@ -1194,7 +1272,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
                   {queuedReports.map((qr) => (
                     <div key={qr.id} className="p-3.5 flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-[#0B1B3B]">{qr.title}</p>
+                        <p className="text-sm font-semibold text-[#3A2859]">{qr.title}</p>
                         <p className="text-xs text-slate-500 mt-0.5">
                           {HAZARD_META[qr.hazardType].shortLabel} · {qr.locationText} · Pending ({qr.createdAt})
                         </p>
@@ -1214,21 +1292,85 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
             </div>
           </div>
 
+          {/* Offline 24/7 Medical Stores & Expanded National Helplines */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-2xl bg-white border border-[#E7CFE0] p-6 space-y-4">
+              <div>
+                <p className="text-[11px] font-semibold text-amber-700 uppercase">
+                  Cached Offline · Demonstration directory
+                </p>
+                <h2 className="font-display text-lg font-bold text-[#3A2859] mt-0.5">
+                  24/7 Medical Stores &amp; Pharmacies
+                </h2>
+              </div>
+              <div className="divide-y divide-slate-100 border border-[#E7CFE0] rounded-xl overflow-hidden">
+                {OFFLINE_MEDICAL_STORES.map((store) => (
+                  <div key={store.id} className="p-3.5 bg-[#FEF8FB] space-y-1.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold text-[#3A2859]">{store.name}</p>
+                        <p className="text-xs text-slate-500">{store.city} · {store.hours}</p>
+                      </div>
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-xs font-semibold text-[#7652BA] hover:underline shrink-0"
+                      >
+                        Route →
+                      </a>
+                    </div>
+                    <p className="text-xs text-slate-600">{store.address}</p>
+                    <p className="text-[11px] text-slate-500">{store.notes}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-white border border-[#E7CFE0] p-6 space-y-4">
+              <div>
+                <p className="text-[11px] font-semibold text-[#7F416F] uppercase">
+                  Available Offline · India Nationwide
+                </p>
+                <h2 className="font-display text-lg font-bold text-[#3A2859] mt-0.5">
+                  Essential Emergency Helplines
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {INDIA_NATIONAL_HELPLINES.map((item) => (
+                  <a
+                    key={item.number}
+                    href={`tel:${item.number}`}
+                    className="rounded-xl bg-[#FEF8FB] border border-[#E7CFE0] p-3 hover:border-[#7652BA] transition-colors flex flex-col justify-between"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#3A2859]">{item.label}</span>
+                      <span className="font-mono text-sm font-bold text-[#7652BA] tabular-nums">
+                        {item.number}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">{item.desc}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* Preparedness Guides */}
           <div className="space-y-3">
-            <h2 className="font-display text-lg font-bold text-[#0B1B3B]">
+            <h2 className="font-display text-lg font-bold text-[#3A2859]">
               Essential Preparedness Guides (Available Offline)
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {PREPAREDNESS_GUIDES.map((guide) => (
                 <div key={guide.id} className="rounded-2xl bg-white border border-slate-200 p-5 space-y-2.5">
-                  <h3 className="font-display text-base font-semibold text-[#0B1B3B]">
+                  <h3 className="font-display text-base font-semibold text-[#3A2859]">
                     {guide.title}
                   </h3>
                   <ul className="space-y-1.5 text-xs leading-relaxed text-slate-600">
                     {guide.steps.map((s) => (
                       <li key={s} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E] mt-1.5 shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#7F416F] mt-1.5 shrink-0" />
                         <span>{s}</span>
                       </li>
                     ))}
@@ -1243,7 +1385,7 @@ export const EmergencyHelpPage: React.FC<EmergencyHelpPageProps> = ({
       {/* SOS Confirmation Dialog */}
       {showSosConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071229]/60 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#291C3E]/60 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="sos-confirm-title"

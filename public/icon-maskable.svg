@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="maskBg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3A2859"/>
+      <stop offset="100%" stop-color="#7652BA"/>
+    </linearGradient>
+    <linearGradient id="maskArc" x1="150" y1="300" x2="362" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6A8C9"/>
+      <stop offset="100%" stop-color="#FCE4F0"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background for Android adaptive/maskable safe zone -->
+  <rect width="512" height="512" fill="url(#maskBg)"/>
+  <!-- Shield contour scaled to ~66% centered inside 80% safe zone -->
+  <g transform="translate(87 87) scale(0.66)">
+    <path d="M256 98L376 144V242C376 322.5 325.2 384.4 256 414C186.8 384.4 136 322.5 136 242V144L256 98Z" stroke="#FFF6FA" stroke-width="24" stroke-linejoin="round" fill="rgba(255,246,250,0.1)"/>
+    <path d="M168 292C196 226 316 226 344 292" stroke="url(#maskArc)" stroke-width="26" stroke-linecap="round"/>
+    <line x1="164" y1="292" x2="348" y2="292" stroke="#FFF6FA" stroke-width="22" stroke-linecap="round"/>
+    <line x1="256" y1="242" x2="256" y2="292" stroke="#FFF6FA" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="256" cy="184" r="21" fill="#F4CBE0"/>
+  </g>
+</svg>

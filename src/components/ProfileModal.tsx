@@ -62,7 +62,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#071229]/50 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#291C3E]/50 backdrop-blur-[2px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="profile-modal-title"
@@ -74,7 +74,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div>
-            <h2 id="profile-modal-title" className="font-display text-lg font-semibold text-[#0B1B3B]">
+            <h2 id="profile-modal-title" className="font-display text-lg font-semibold text-[#3A2859]">
               Profile &amp; Preferences
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -102,7 +102,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Aarav Sharma"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] focus:border-[#7652BA] focus:outline-none"
             />
           </div>
 
@@ -115,7 +115,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 id="profile-city"
                 value={defaultCityId}
                 onChange={(e) => setDefaultCityId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] bg-white focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] bg-white focus:border-[#7652BA] focus:outline-none"
               >
                 {PRESET_LOCATIONS.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -136,7 +136,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 max={20}
                 value={householdSize}
                 onChange={(e) => setHouseholdSize(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] tabular-nums focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] tabular-nums focus:border-[#7652BA] focus:outline-none"
               />
             </div>
           </div>
@@ -151,7 +151,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               value={emergencyNote}
               onChange={(e) => setEmergencyNote(e.target.value)}
               placeholder="Nearest landmark, family meeting spot, or medical reminder..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] resize-none focus:border-[#1D4ED8] focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#0F172A] resize-none focus:border-[#7652BA] focus:outline-none"
             />
           </div>
 
@@ -163,7 +163,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   onClick={() => {
                     void install();
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#1D4ED8]/25 bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold hover:bg-[#DBEAFE] transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#7652BA]/25 bg-[#F3EEFC] text-[#7652BA] text-xs font-semibold hover:bg-[#EBE2FA] transition-colors cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   Install SurakshaSetu on this device
@@ -196,7 +196,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#7652BA] text-white text-sm font-semibold hover:bg-[#6340A3] transition-colors cursor-pointer"
             >
               {savedFeedback ? (
                 <>

@@ -10,7 +10,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   return (
     <div className="w-full">
       {/* Editorial Hero with generated bridge imagery */}
-      <section className="relative bg-[#0B1B3B] text-white overflow-hidden">
+      <section className="relative bg-[#3A2859] text-white overflow-hidden">
         <div className="absolute inset-0">
           <img
             src="/src/assets/images/about_community_bridge_1797838589467.jpg"
@@ -18,11 +18,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             className="w-full h-full object-cover opacity-40"
             referrerPolicy="no-referrer"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1B3B] via-[#0B1B3B]/70 to-[#0B1B3B]/45" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#3A2859] via-[#3A2859]/70 to-[#3A2859]/45" />
         </div>
 
         <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-          <p className="text-sm font-semibold text-[#5EEAD4] tracking-wide">
+          <p className="text-sm font-semibold text-[#F4CBE0] tracking-wide">
             About SurakshaSetu
           </p>
           <h1 className="font-display mt-3 text-[clamp(2.2rem,4.5vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.03em] max-w-3xl [text-wrap:balance]">
@@ -40,17 +40,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <p className="text-xs font-semibold tracking-[0.1em] text-[#0F766E] uppercase">
+            <p className="text-xs font-semibold tracking-[0.1em] text-[#7F416F] uppercase">
               Our Central Philosophy
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0B1B3B]">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#3A2859]">
               Action to Precaution
             </h2>
             <p className="text-[16px] leading-[1.72] text-slate-600">
               Most safety tools only speak once a crisis has already arrived. SurakshaSetu reverses
               that habit. Our objective is to help people move calmly from{' '}
-              <strong className="text-[#0B1B3B]">awareness to preparedness</strong>, and from{' '}
-              <strong className="text-[#0B1B3B]">preparedness to appropriate action</strong>.
+              <strong className="text-[#3A2859]">awareness to preparedness</strong>, and from{' '}
+              <strong className="text-[#3A2859]">preparedness to appropriate action</strong>.
             </p>
             <p className="text-[15px] leading-[1.72] text-slate-600">
               Whether it is a monsoon underpass beginning to flood, an afternoon heat index peaking
@@ -76,7 +76,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
       <section className="bg-white border-y border-slate-200/80 py-16 sm:py-20">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#0B1B3B]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#3A2859]">
               Built for everyday resilience and major emergencies alike
             </h2>
             <p className="mt-3 text-[15px] text-slate-600 leading-relaxed">
@@ -128,12 +128,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               return (
                 <div key={item.title} className="space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                    <span className="font-mono text-xs font-semibold text-[#1D4ED8] tabular-nums">
+                    <span className="font-mono text-xs font-semibold text-[#7652BA] tabular-nums">
                       {item.number}
                     </span>
-                    <Icon className="w-4 h-4 text-[#0F766E]" />
+                    <Icon className="w-4 h-4 text-[#7F416F]" />
                   </div>
-                  <h3 className="font-display text-lg font-semibold text-[#0B1B3B]">
+                  <h3 className="font-display text-lg font-semibold text-[#3A2859]">
                     {item.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-slate-600">{item.body}</p>
@@ -146,9 +146,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
       {/* Calm Action Footer Banner */}
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-16">
-        <div className="rounded-3xl bg-gradient-to-br from-[#0B1B3B] to-[#132954] text-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-elevated">
+        <div className="rounded-3xl bg-gradient-to-br from-[#3A2859] to-[#4C3572] text-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-elevated">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold text-[#5EEAD4]">Explore Phase 1</p>
+            <p className="text-xs font-semibold text-[#F4CBE0]">Explore Phase 1</p>
             <h2 className="font-display mt-2 text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
               Check conditions around your neighbourhood today.
             </h2>
@@ -160,7 +160,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => onNavigate('risk-map')}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#0B1B3B] text-sm font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#3A2859] text-sm font-semibold hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Open Risk Map
             <ArrowRight className="w-4 h-4" />

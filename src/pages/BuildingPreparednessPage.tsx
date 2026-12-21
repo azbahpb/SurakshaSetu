@@ -51,9 +51,9 @@ const STATUS_META: Record<
 > = {
   functional: {
     label: 'Functional',
-    textClass: 'text-[#15803D]',
-    bgClass: 'bg-[#F0FDF4]',
-    borderClass: 'border-[#BBF7D0]',
+    textClass: 'text-[#6F3560]',
+    bgClass: 'bg-[#FDECF5]',
+    borderClass: 'border-[#EBC3DA]',
   },
   'needs-attention': {
     label: 'Needs Attention',
@@ -63,9 +63,9 @@ const STATUS_META: Record<
   },
   pending: {
     label: 'Pending Review',
-    textClass: 'text-[#1D4ED8]',
-    bgClass: 'bg-[#EFF6FF]',
-    borderClass: 'border-[#BFDBFE]',
+    textClass: 'text-[#7652BA]',
+    bgClass: 'bg-[#F3EEFC]',
+    borderClass: 'border-[#DED1F6]',
   },
   unavailable: {
     label: 'Unavailable / Issue',
@@ -269,10 +269,10 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#7F416F]">
             Building Preparedness
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0B1B3B] mt-1.5">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#3A2859] mt-1.5">
             {building.name}
           </h1>
           <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
@@ -290,13 +290,13 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
             onClick={toggleManagementAuth}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
               building.isManagementAuthorised
-                ? 'bg-[#0B1B3B] text-white border-[#0B1B3B]'
-                : 'bg-white text-[#0B1B3B] border-slate-300 hover:bg-slate-50'
+                ? 'bg-[#3A2859] text-white border-[#3A2859]'
+                : 'bg-white text-[#3A2859] border-slate-300 hover:bg-slate-50'
             }`}
           >
             {building.isManagementAuthorised ? (
               <>
-                <Unlock className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                <Unlock className="w-3.5 h-3.5 text-[#F4CBE0]" />
                 Management Mode (Demo)
               </>
             ) : (
@@ -313,16 +313,16 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
       {upcomingInspection && (
         <section
           aria-label="Building safety update"
-          className="mb-8 rounded-2xl bg-[#F0FDFA] border border-[#99F6E4] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start gap-4"
+          className="mb-8 rounded-2xl bg-[#FDF0F7] border border-[#ECC7DC] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start gap-4"
         >
-          <div className="w-11 h-11 rounded-xl bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#7F416F] text-white flex items-center justify-center shrink-0">
             <BellRing className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#0F766E]">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#7F416F]">
               BUILDING SAFETY UPDATE
             </p>
-            <p className="mt-1 text-[15px] font-medium text-[#0B1B3B] leading-relaxed">
+            <p className="mt-1 text-[15px] font-medium text-[#3A2859] leading-relaxed">
               Your building&apos;s emergency preparedness checkup is scheduled for{' '}
               <span className="font-semibold tabular-nums">{upcomingInspection.date}</span>. Our
               management team is reviewing essential emergency facilities to help ensure residents
@@ -341,15 +341,15 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
         <div className="rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-5">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Completed Checks</span>
-            <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
+            <CheckCircle2 className="w-4 h-4 text-[#6F3560]" />
           </div>
-          <p className="font-display text-3xl font-bold text-[#0B1B3B] mt-2 tabular-nums">
+          <p className="font-display text-3xl font-bold text-[#3A2859] mt-2 tabular-nums">
             {stats.functional}
             <span className="text-base font-medium text-slate-400"> / {stats.total}</span>
           </p>
           <div className="mt-3 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#0F766E] transition-all duration-300"
+              className="h-full rounded-full bg-[#7F416F] transition-all duration-300"
               style={{ width: `${stats.completionPct}%` }}
             />
           </div>
@@ -358,9 +358,9 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
         <div className="rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-5">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Pending Review</span>
-            <Clock3 className="w-4 h-4 text-[#1D4ED8]" />
+            <Clock3 className="w-4 h-4 text-[#7652BA]" />
           </div>
-          <p className="font-display text-3xl font-bold text-[#0B1B3B] mt-2 tabular-nums">
+          <p className="font-display text-3xl font-bold text-[#3A2859] mt-2 tabular-nums">
             {stats.pending}
           </p>
           <p className="text-xs text-slate-500 mt-2">Awaiting inspection confirmation</p>
@@ -371,7 +371,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
             <span>Needs Attention</span>
             <Wrench className="w-4 h-4 text-[#B45309]" />
           </div>
-          <p className="font-display text-3xl font-bold text-[#0B1B3B] mt-2 tabular-nums">
+          <p className="font-display text-3xl font-bold text-[#3A2859] mt-2 tabular-nums">
             {stats.needsAttention}
           </p>
           <p className="text-xs text-slate-500 mt-2">Follow-up action noted</p>
@@ -382,7 +382,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
             <span>Unavailable / Issues</span>
             <AlertCircle className="w-4 h-4 text-[#B91C1C]" />
           </div>
-          <p className="font-display text-3xl font-bold text-[#0B1B3B] mt-2 tabular-nums">
+          <p className="font-display text-3xl font-bold text-[#3A2859] mt-2 tabular-nums">
             {stats.issues}
           </p>
           <p className="text-xs text-slate-500 mt-2">Requires prompt maintenance</p>
@@ -391,8 +391,8 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
 
       {/* Honest Disclaimer */}
       <p className="mb-8 text-xs text-slate-600 bg-white border border-slate-200/80 rounded-xl px-4 py-3 leading-relaxed">
-        <strong className="text-[#0B1B3B]">Important transparency note:</strong> All entries here are
-        currently <strong className="text-[#0B1B3B]">{building.verificationType.toLowerCase()}</strong>.
+        <strong className="text-[#3A2859]">Important transparency note:</strong> All entries here are
+        currently <strong className="text-[#3A2859]">{building.verificationType.toLowerCase()}</strong>.
         Completing this checklist helps communities stay organised and spot gaps early, but does not
         constitute an official government safety certification or guarantee that a building is
         completely safe during a disaster. In production, editing access requires verified society
@@ -420,8 +420,8 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'bg-white text-[#0B1B3B] shadow-sm'
-                  : 'text-slate-600 hover:text-[#0B1B3B]'
+                  ? 'bg-white text-[#3A2859] shadow-sm'
+                  : 'text-slate-600 hover:text-[#3A2859]'
               }`}
             >
               {tab.label}
@@ -443,8 +443,8 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[#0B1B3B] text-white border-[#0B1B3B]'
-                      : 'bg-white text-slate-600 border-slate-200 hover:text-[#0B1B3B]'
+                      ? 'bg-[#3A2859] text-white border-[#3A2859]'
+                      : 'bg-white text-slate-600 border-slate-200 hover:text-[#3A2859]'
                   }`}
                 >
                   {cat}
@@ -460,11 +460,11 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
               return (
                 <div
                   key={item.id}
-                  className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-4 hover:bg-[#FAFBFD] transition-colors"
+                  className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-4 hover:bg-[#FEF8FB] transition-colors"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <CatIcon className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                      <CatIcon className="w-3.5 h-3.5 text-[#7652BA]" />
                       <span className="font-medium text-slate-700">{item.category}</span>
                       <span aria-hidden="true">·</span>
                       <span
@@ -474,7 +474,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                       </span>
                     </div>
 
-                    <h3 className="font-display text-base font-semibold text-[#0B1B3B] mt-2">
+                    <h3 className="font-display text-base font-semibold text-[#3A2859] mt-2">
                       {item.label}
                     </h3>
 
@@ -485,7 +485,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                           value={item.note}
                           onChange={(e) => handleUpdateItem(item.id, { note: e.target.value })}
                           placeholder="Inspection observation note"
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none focus:border-[#1D4ED8]"
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none focus:border-[#7652BA]"
                         />
                         <input
                           type="text"
@@ -494,7 +494,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                             handleUpdateItem(item.id, { correctiveAction: e.target.value })
                           }
                           placeholder="Required follow-up action (if any)"
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none focus:border-[#1D4ED8]"
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none focus:border-[#7652BA]"
                         />
                       </div>
                     ) : (
@@ -519,7 +519,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                       onChange={(e) =>
                         handleUpdateItem(item.id, { status: e.target.value as ChecklistStatus })
                       }
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#0B1B3B] disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:border-[#1D4ED8]"
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#3A2859] disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:border-[#7652BA]"
                     >
                       <option value="functional">Functional</option>
                       <option value="needs-attention">Needs Attention</option>
@@ -539,11 +539,11 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-6">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#F3EEFC] text-[#7652BA] flex items-center justify-center">
                 <CalendarClock className="w-4.5 h-4.5" />
               </div>
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+                <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                   Schedule Safety Checkup
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -561,7 +561,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   type="date"
                   value={schedDate}
                   onChange={(e) => setSchedDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                   required
                 />
               </div>
@@ -578,7 +578,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                         key={cat}
                         className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs cursor-pointer transition-colors ${
                           checked
-                            ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#0B1B3B]'
+                            ? 'bg-[#F3EEFC] border-[#C9B6F0] text-[#3A2859]'
                             : 'bg-white border-slate-200 text-slate-600'
                         }`}
                       >
@@ -586,7 +586,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                           type="checkbox"
                           checked={checked}
                           onChange={() => handleToggleSchedArea(cat)}
-                          className="accent-[#1D4ED8]"
+                          className="accent-[#7652BA]"
                         />
                         <span>{cat}</span>
                       </label>
@@ -603,14 +603,14 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   rows={3}
                   value={schedSummary}
                   onChange={(e) => setSchedSummary(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={!building.isManagementAuthorised}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#7652BA] text-white text-sm font-semibold hover:bg-[#6340A3] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <BellRing className="w-4 h-4" />
                 {building.isManagementAuthorised
@@ -623,7 +623,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-2xl bg-white border border-slate-200/90 shadow-elevated overflow-hidden">
               <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+                <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                   Inspection History
                 </h2>
                 <span className="text-xs text-slate-500 tabular-nums">
@@ -635,7 +635,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   <article key={rec.id} className="p-5 sm:p-6 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="font-semibold text-[#0B1B3B] tabular-nums">
+                        <span className="font-semibold text-[#3A2859] tabular-nums">
                           {rec.date}
                         </span>
                         <span aria-hidden="true" className="text-slate-300">
@@ -644,10 +644,10 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                         <span
                           className={`font-semibold ${
                             rec.status === 'Completed'
-                              ? 'text-[#15803D]'
+                              ? 'text-[#6F3560]'
                               : rec.status === 'In Progress'
                               ? 'text-[#B45309]'
-                              : 'text-[#1D4ED8]'
+                              : 'text-[#7652BA]'
                           }`}
                         >
                           {rec.status}
@@ -662,7 +662,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                         <button
                           type="button"
                           onClick={() => handleCompleteInspection(rec.id)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7F416F] hover:underline cursor-pointer"
                         >
                           <ClipboardCheck className="w-3.5 h-3.5" />
                           Mark Completed
@@ -682,14 +682,14 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
 
             {improvementsQueue.length > 0 && (
               <div className="rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-5 sm:p-6">
-                <h3 className="font-display text-base font-semibold text-[#0B1B3B] mb-3">
+                <h3 className="font-display text-base font-semibold text-[#3A2859] mb-3">
                   Open Follow-up Improvements ({improvementsQueue.length})
                 </h3>
                 <ul className="divide-y divide-slate-100 text-sm">
                   {improvementsQueue.map((item) => (
                     <li key={item.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <p className="font-medium text-[#0B1B3B]">{item.label}</p>
+                        <p className="font-medium text-[#3A2859]">{item.label}</p>
                         <p className="text-xs text-slate-500">
                           {item.correctiveAction || item.note || 'Pending review by management.'}
                         </p>
@@ -714,11 +714,11 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
             className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-6 space-y-4"
           >
             <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#F3EEFC] text-[#7652BA] flex items-center justify-center">
                 <Building2 className="w-4.5 h-4.5" />
               </div>
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+                <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                   Building Registration Details
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -734,7 +734,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   type="text"
                   value={regForm.name}
                   onChange={(e) => setRegForm((p) => ({ ...p, name: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                   required
                 />
               </div>
@@ -744,7 +744,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   type="text"
                   value={regForm.address}
                   onChange={(e) => setRegForm((p) => ({ ...p, address: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                   required
                 />
               </div>
@@ -756,7 +756,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   max={200}
                   value={regForm.floors}
                   onChange={(e) => setRegForm((p) => ({ ...p, floors: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] tabular-nums focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] tabular-nums focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
               <div>
@@ -767,7 +767,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   max={5000}
                   value={regForm.units}
                   onChange={(e) => setRegForm((p) => ({ ...p, units: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] tabular-nums focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] tabular-nums focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
               <div>
@@ -776,7 +776,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   type="text"
                   value={regForm.representativeName}
                   onChange={(e) => setRegForm((p) => ({ ...p, representativeName: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
               <div>
@@ -785,7 +785,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   type="text"
                   value={regForm.representativeRole}
                   onChange={(e) => setRegForm((p) => ({ ...p, representativeRole: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
               <div>
@@ -794,7 +794,7 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   type="text"
                   value={regForm.emergencyContact}
                   onChange={(e) => setRegForm((p) => ({ ...p, emergencyContact: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
               <div>
@@ -803,29 +803,29 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   type="text"
                   value={regForm.joinCode}
                   onChange={(e) => setRegForm((p) => ({ ...p, joinCode: e.target.value.toUpperCase() }))}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono uppercase text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono uppercase text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0B1B3B] text-white text-sm font-semibold hover:bg-[#1D4ED8] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#3A2859] text-white text-sm font-semibold hover:bg-[#7652BA] transition-colors cursor-pointer"
             >
               Save Building Profile
             </button>
           </form>
 
           <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-2xl bg-[#0B1B3B] text-white shadow-elevated p-6">
+            <div className="rounded-2xl bg-[#3A2859] text-white shadow-elevated p-6">
               <div className="flex items-center gap-2.5 mb-3">
-                <UserPlus className="w-5 h-5 text-[#5EEAD4]" />
+                <UserPlus className="w-5 h-5 text-[#F4CBE0]" />
                 <h3 className="font-display text-lg font-semibold">Join as a Resident</h3>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed mb-4">
                 Enter your society&apos;s join code to receive calm in-app notifications whenever an
                 emergency preparedness checkup is scheduled. Active demo code:{' '}
-                <span className="font-mono text-[#5EEAD4] font-semibold">{building.joinCode}</span>
+                <span className="font-mono text-[#F4CBE0] font-semibold">{building.joinCode}</span>
               </p>
 
               <form onSubmit={handleJoinBuilding} className="flex gap-2">
@@ -834,30 +834,30 @@ export const BuildingPreparednessPage: React.FC<BuildingPreparednessPageProps> =
                   value={joinCodeInput}
                   onChange={(e) => setJoinCodeInput(e.target.value)}
                   placeholder="Enter join code"
-                  className="flex-1 min-w-0 rounded-xl bg-white/10 border border-white/20 px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder:text-slate-400 focus:outline-none focus:border-[#5EEAD4]"
+                  className="flex-1 min-w-0 rounded-xl bg-white/10 border border-white/20 px-3.5 py-2.5 text-sm font-mono uppercase text-white placeholder:text-slate-400 focus:outline-none focus:border-[#F4CBE0]"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-[#5EEAD4] text-[#0B1B3B] text-sm font-semibold hover:bg-white transition-colors shrink-0 cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#F4CBE0] text-[#3A2859] text-sm font-semibold hover:bg-white transition-colors shrink-0 cursor-pointer"
                 >
                   Join
                 </button>
               </form>
 
               {joinFeedback && (
-                <p className="mt-3 text-xs text-[#5EEAD4] leading-relaxed">{joinFeedback}</p>
+                <p className="mt-3 text-xs text-[#F4CBE0] leading-relaxed">{joinFeedback}</p>
               )}
 
               <div className="mt-5 pt-4 border-t border-white/10 text-xs text-slate-300 flex items-center justify-between">
                 <span>Resident notification status</span>
-                <span className="font-semibold text-[#5EEAD4]">
+                <span className="font-semibold text-[#F4CBE0]">
                   {building.joinedAsResident ? 'Active' : 'Not joined'}
                 </span>
               </div>
             </div>
 
             <div className="rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-5 text-xs text-slate-600 space-y-2">
-              <p className="font-semibold text-[#0B1B3B]">Latest Building Update</p>
+              <p className="font-semibold text-[#3A2859]">Latest Building Update</p>
               <p className="leading-relaxed">{building.latestUpdate}</p>
               <p className="pt-2 border-t border-slate-100 text-slate-500">
                 Contact: {building.emergencyContact} · {building.floors} floors · {building.units} units

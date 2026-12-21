@@ -1,3 +1,4 @@
+import { apiUrl } from '../services/apiConfig';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdvancedMarker, Map as GoogleMap } from '@vis.gl/react-google-maps';
 import {
@@ -84,7 +85,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
     if (isOffline) return;
     setRelayLoading(true);
     try {
-      const res = await fetch('/api/relay/requests');
+      const res = await fetch(apiUrl('/api/relay/requests'));
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data?.requests)) {
@@ -203,7 +204,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
     }
 
     try {
-      const res = await fetch('/api/relay/requests', {
+      const res = await fetch(apiUrl('/api/relay/requests'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -227,7 +228,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
 
   const handleRelayHop = async (id: string, deliverToCoordinator: boolean) => {
     try {
-      const res = await fetch(`/api/relay/requests/${encodeURIComponent(id)}/relay`, {
+      const res = await fetch(apiUrl(`/api/relay/requests/${encodeURIComponent(id)}/relay`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -248,7 +249,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
     responseState: 'Team Assigned' | 'Assistance En Route' | 'Resolved'
   ) => {
     try {
-      const res = await fetch(`/api/relay/requests/${encodeURIComponent(id)}/acknowledge`, {
+      const res = await fetch(apiUrl(`/api/relay/requests/${encodeURIComponent(id)}/acknowledge`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -274,10 +275,10 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
     <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 space-y-8">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[#0F766E]">
+          <p className="text-xs font-semibold text-[#7F416F]">
             Action to Precaution · Community Assistance &amp; Relay
           </p>
-          <h1 className="font-display mt-1.5 text-3xl sm:text-[34px] font-bold tracking-[-0.025em] text-[#0B1B3B]">
+          <h1 className="font-display mt-1.5 text-3xl sm:text-[34px] font-bold tracking-[-0.025em] text-[#3A2859]">
             Community Hub
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 max-w-2xl leading-relaxed">
@@ -297,7 +298,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
               type="button"
               onClick={() => setActiveTab(tab.id as 'give-get' | 'relay' | 'coordinator')}
               className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                activeTab === tab.id ? 'bg-white text-[#0B1B3B] shadow-sm' : 'text-slate-600 hover:text-[#0B1B3B]'
+                activeTab === tab.id ? 'bg-white text-[#3A2859] shadow-sm' : 'text-slate-600 hover:text-[#3A2859]'
               }`}
             >
               {tab.label}
@@ -314,7 +315,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
               type="button"
               onClick={() => setGgMode('need')}
               className={`px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
-                ggMode === 'need' ? 'bg-[#1D4ED8] text-white' : 'bg-white border border-slate-200 text-slate-700'
+                ggMode === 'need' ? 'bg-[#7652BA] text-white' : 'bg-white border border-slate-200 text-slate-700'
               }`}
             >
               Request Assistance
@@ -323,7 +324,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
               type="button"
               onClick={() => setGgMode('provide')}
               className={`px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
-                ggMode === 'provide' ? 'bg-[#0F766E] text-white' : 'bg-white border border-slate-200 text-slate-700'
+                ggMode === 'provide' ? 'bg-[#7F416F] text-white' : 'bg-white border border-slate-200 text-slate-700'
               }`}
             >
               Provide Assistance
@@ -331,7 +332,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
           </div>
 
           {ggNotice && (
-            <div className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] px-4 py-3 text-xs font-medium text-[#0F766E]">
+            <div className="rounded-xl bg-[#FDF0F7] border border-[#ECC7DC] px-4 py-3 text-xs font-medium text-[#7F416F]">
               {ggNotice}
             </div>
           )}
@@ -342,7 +343,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
               {ggMode === 'need' ? (
                 <form onSubmit={handleCreateRequest} className="space-y-4">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-[#0B1B3B]">
+                    <h2 className="font-display text-xl font-bold text-[#3A2859]">
                       What do you need help with?
                     </h2>
                     <p className="text-xs text-slate-500 mt-1">
@@ -401,7 +402,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
 
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-[#7652BA] text-white text-sm font-semibold hover:bg-[#6340A3] cursor-pointer"
                   >
                     Find Nearby Assistance
                   </button>
@@ -409,7 +410,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
               ) : (
                 <form onSubmit={handleCreateOffer} className="space-y-3.5">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-[#0B1B3B]">
+                    <h2 className="font-display text-xl font-bold text-[#3A2859]">
                       Offer Community Resources
                     </h2>
                     <p className="text-xs text-slate-500 mt-1">
@@ -476,7 +477,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
 
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-[#0F766E] text-white text-sm font-semibold hover:bg-[#0D9488] cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-[#7F416F] text-white text-sm font-semibold hover:bg-[#A86495] cursor-pointer"
                   >
                     Publish Offer
                   </button>
@@ -488,7 +489,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
             <div className="lg:col-span-7 space-y-6">
               {requests.length > 0 && (
                 <div className="space-y-3">
-                  <h2 className="font-display text-lg font-bold text-[#0B1B3B]">
+                  <h2 className="font-display text-lg font-bold text-[#3A2859]">
                     Your Assistance Requests &amp; Matches
                   </h2>
                   {requests.map((r) => {
@@ -496,15 +497,15 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                     return (
                       <div key={r.id} className="rounded-2xl bg-white border border-slate-200 shadow-elevated p-5 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-[#1D4ED8]">{r.status}</span>
+                          <span className="font-semibold text-[#7652BA]">{r.status}</span>
                           <span className="text-slate-500">{r.category} · {r.urgency} · {r.createdAt}</span>
                         </div>
-                        <p className="text-sm font-medium text-[#0B1B3B]">{r.description}</p>
+                        <p className="text-sm font-medium text-[#3A2859]">{r.description}</p>
 
                         {matched && (
-                          <div className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-3.5 text-xs space-y-2">
+                          <div className="rounded-xl bg-[#FDF0F7] border border-[#ECC7DC] p-3.5 text-xs space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-bold text-[#0F766E]">
+                              <span className="font-bold text-[#7F416F]">
                                 Matched: {matched.itemName} ({matched.distanceKm} km away)
                               </span>
                               <span>{matched.verifiedSource}</span>
@@ -518,7 +519,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => updateRequest(r.id, (prev) => ({ ...prev, connectionState: 'requested' }))}
-                                  className="px-3 py-1.5 rounded-lg bg-[#0F766E] text-white font-semibold cursor-pointer"
+                                  className="px-3 py-1.5 rounded-lg bg-[#7F416F] text-white font-semibold cursor-pointer"
                                 >
                                   Request Connection
                                 </button>
@@ -534,7 +535,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                                         status: 'Connection accepted',
                                       }))
                                     }
-                                    className="px-3 py-1.5 rounded-lg bg-[#16A34A] text-white font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg bg-[#8F4E7E] text-white font-semibold cursor-pointer"
                                   >
                                     Accept (Demo)
                                   </button>
@@ -551,7 +552,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => updateRequest(r.id, (prev) => ({ ...prev, status: 'Assistance completed' }))}
-                                  className="px-3 py-1.5 rounded-lg bg-[#0B1B3B] text-white font-semibold cursor-pointer"
+                                  className="px-3 py-1.5 rounded-lg bg-[#3A2859] text-white font-semibold cursor-pointer"
                                 >
                                   Mark Completed
                                 </button>
@@ -568,9 +569,9 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
 
                             {/* Safe in-app message box */}
                             {r.connectionState === 'accepted' && (
-                              <div className="pt-2 border-t border-[#99F6E4] space-y-2">
+                              <div className="pt-2 border-t border-[#ECC7DC] space-y-2">
                                 {r.messages.map((m) => (
-                                  <p key={m.id} className="text-[11px] bg-white rounded-lg px-2.5 py-1.5 border border-[#CCFBF1]">
+                                  <p key={m.id} className="text-[11px] bg-white rounded-lg px-2.5 py-1.5 border border-[#F9E4F0]">
                                     <strong>{m.sender}:</strong> {m.text} <span className="text-slate-400">({m.time})</span>
                                   </p>
                                 ))}
@@ -596,7 +597,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                                       }));
                                       setChatDrafts({ ...chatDrafts, [r.id]: '' });
                                     }}
-                                    className="px-3 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg bg-[#7F416F] text-white text-xs font-semibold cursor-pointer"
                                   >
                                     Send
                                   </button>
@@ -613,7 +614,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-[#0B1B3B]">
+                  <h2 className="font-display text-lg font-bold text-[#3A2859]">
                     Nearby Community Offers
                   </h2>
                   <span className="text-xs text-slate-500">DEMO + community entries</span>
@@ -623,13 +624,13 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                     <div key={o.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-1">
                         <p className="text-xs text-slate-500">
-                          <span className="font-semibold text-[#0F766E]">{o.category}</span>
+                          <span className="font-semibold text-[#7F416F]">{o.category}</span>
                           <span aria-hidden="true">·</span>
                           <span>{o.verifiedSource}</span>
                           <span aria-hidden="true">·</span>
                           <span className="tabular-nums">~{o.distanceKm} km away</span>
                         </p>
-                        <p className="text-sm font-semibold text-[#0B1B3B]">{o.itemName}</p>
+                        <p className="text-sm font-semibold text-[#3A2859]">{o.itemName}</p>
                         <p className="text-xs text-slate-600">
                           {o.providerName} · {o.quantity} · {o.areaName} · {o.availability}
                         </p>
@@ -658,7 +659,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
           </div>
 
           {relayNotice && (
-            <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-3 text-xs text-[#1E3A8A]">
+            <div className="rounded-xl bg-[#F3EEFC] border border-[#DED1F6] px-4 py-3 text-xs text-[#573691]">
               {relayNotice}
             </div>
           )}
@@ -667,7 +668,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
             {/* Left: Create SOS Relay OR Coordinator summary */}
             <div className="lg:col-span-5 space-y-5">
               {activeTab === 'relay' ? (
-                <form onSubmit={handleCreateRelay} className="rounded-2xl bg-[#0B1B3B] text-white p-6 shadow-elevated space-y-4">
+                <form onSubmit={handleCreateRelay} className="rounded-2xl bg-[#3A2859] text-white p-6 shadow-elevated space-y-4">
                   <div>
                     <p className="text-xs font-semibold text-[#FCA5A5]">User A → B → C → Coordinator</p>
                     <h2 className="font-display text-xl font-bold mt-1">
@@ -705,8 +706,8 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                   </button>
                 </form>
               ) : (
-                <div className="rounded-2xl bg-[#0B1B3B] text-white p-6 shadow-elevated space-y-3">
-                  <div className="flex items-center gap-2 text-[#5EEAD4] text-xs font-semibold">
+                <div className="rounded-2xl bg-[#3A2859] text-white p-6 shadow-elevated space-y-3">
+                  <div className="flex items-center gap-2 text-[#F4CBE0] text-xs font-semibold">
                     <UserCheck className="w-4 h-4" />
                     Authorised Coordinator View (Demo Role)
                   </div>
@@ -721,7 +722,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                 </div>
               )}
 
-              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#E8EEF5] h-[300px]">
+              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#F4EEF9] h-[300px]">
                 <GoogleMap
                   mapId={GMP_MAP_ID}
                   internalUsageAttributionIds={GMP_ATTRIBUTION_IDS}
@@ -740,7 +741,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                     >
                       <span
                         className="text-white text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-white shadow whitespace-nowrap"
-                        style={{ backgroundColor: r.acknowledged ? '#16A34A' : '#DC2626' }}
+                        style={{ backgroundColor: r.acknowledged ? '#8F4E7E' : '#DC2626' }}
                       >
                         {r.id}
                       </span>
@@ -763,7 +764,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-                          <span className="font-mono font-bold text-[#0B1B3B]">{item.id}</span>
+                          <span className="font-mono font-bold text-[#3A2859]">{item.id}</span>
                           <span aria-hidden="true">·</span>
                           <span>{item.category}</span>
                           <span aria-hidden="true">·</span>
@@ -775,14 +776,14 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                             </>
                           )}
                         </p>
-                        <h3 className="font-display text-base font-bold text-[#0B1B3B] mt-1">
+                        <h3 className="font-display text-base font-bold text-[#3A2859] mt-1">
                           {item.requesterName} — {item.locationLabel}
                         </h3>
                       </div>
 
                       <span
                         className={`text-xs font-semibold inline-flex items-center gap-1 ${
-                          item.acknowledged ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                          item.acknowledged ? 'text-[#6F3560]' : 'text-[#B91C1C]'
                         }`}
                       >
                         {item.acknowledged ? (
@@ -794,7 +795,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                       </span>
                     </div>
 
-                    <p className="text-sm text-slate-700 bg-[#F8FAFC] border border-slate-200/70 rounded-xl px-4 py-3">
+                    <p className="text-sm text-slate-700 bg-[#F7EBF3] border border-slate-200/70 rounded-xl px-4 py-3">
                       {item.message}
                     </p>
 
@@ -802,11 +803,11 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                     <ol className="space-y-2 border-t border-slate-100 pt-3">
                       {item.timeline.map((t) => (
                         <li key={`${item.id}-${t.step}`} className="flex items-start gap-2.5 text-xs">
-                          <span className="font-mono font-semibold text-[#1D4ED8] tabular-nums shrink-0">
+                          <span className="font-mono font-semibold text-[#7652BA] tabular-nums shrink-0">
                             {t.step}.
                           </span>
                           <div>
-                            <strong className="text-[#0B1B3B]">{t.status}</strong> · {t.actor}{' '}
+                            <strong className="text-[#3A2859]">{t.status}</strong> · {t.actor}{' '}
                             <span className="text-slate-400">({t.time})</span>
                             <p className="text-slate-500">{t.note}</p>
                           </div>
@@ -821,9 +822,9 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                           onClick={() => {
                             void handleRelayHop(item.id, false);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-[#0B1B3B] hover:bg-slate-50 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-[#3A2859] hover:bg-slate-50 cursor-pointer"
                         >
-                          <HeartHandshake className="w-3.5 h-3.5 text-[#0F766E]" />
+                          <HeartHandshake className="w-3.5 h-3.5 text-[#7F416F]" />
                           Simulate Nearby Hop
                         </button>
                         {item.relayStatus !== 'Delivered to coordinator' && (
@@ -832,7 +833,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                             onClick={() => {
                               void handleRelayHop(item.id, true);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7652BA] text-white text-xs font-semibold hover:bg-[#6340A3] cursor-pointer"
                           >
                             <Send className="w-3.5 h-3.5" />
                             Forward to Coordinator
@@ -865,9 +866,9 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                             onClick={() => {
                               void handleCoordinatorAck(item.id, 'Team Assigned');
                             }}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1B3B] text-white text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#3A2859] text-white text-xs font-semibold cursor-pointer"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#F4CBE0]" />
                             Acknowledge &amp; Assign
                           </button>
                           <button
@@ -875,7 +876,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                             onClick={() => {
                               void handleCoordinatorAck(item.id, 'Assistance En Route');
                             }}
-                            className="px-3.5 py-2 rounded-lg bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                            className="px-3.5 py-2 rounded-lg bg-[#7F416F] text-white text-xs font-semibold cursor-pointer"
                           >
                             Mark En Route
                           </button>
@@ -884,7 +885,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                             onClick={() => {
                               void handleCoordinatorAck(item.id, 'Resolved');
                             }}
-                            className="px-3.5 py-2 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D] text-xs font-semibold cursor-pointer"
+                            className="px-3.5 py-2 rounded-lg border border-[#EBC3DA] bg-[#FDECF5] text-[#6F3560] text-xs font-semibold cursor-pointer"
                           >
                             Mark Resolved
                           </button>
@@ -893,7 +894,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                     )}
 
                     {item.coordinatorNote && (
-                      <p className="text-xs text-[#15803D] bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg px-3 py-2">
+                      <p className="text-xs text-[#6F3560] bg-[#FDECF5] border border-[#EBC3DA] rounded-lg px-3 py-2">
                         <strong className="mr-1">Coordinator update ({item.responseState}):</strong>
                         {item.coordinatorNote} {item.assignedUnit ? `— Unit: ${item.assignedUnit}` : ''}
                       </p>

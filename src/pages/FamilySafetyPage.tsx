@@ -200,7 +200,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <p className="text-xs font-semibold text-[#0F766E] flex items-center gap-1.5">
+          <p className="text-xs font-semibold text-[#7F416F] flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5" />
             Private, Consent-Based Family Circle · DEMO DATA
           </p>
@@ -210,7 +210,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
                 <input
                   value={circleNameDraft}
                   onChange={(e) => setCircleNameDraft(e.target.value)}
-                  className="font-display text-2xl font-bold text-[#0B1B3B] border border-slate-300 rounded-xl px-3 py-1"
+                  className="font-display text-2xl font-bold text-[#3A2859] border border-slate-300 rounded-xl px-3 py-1"
                 />
                 <button
                   type="button"
@@ -218,13 +218,13 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
                     onChangeCircle({ ...circle, name: circleNameDraft.trim() || circle.name });
                     setEditingName(false);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#7652BA] text-white text-xs font-semibold cursor-pointer"
                 >
                   Save
                 </button>
               </div>
             ) : (
-              <h1 className="font-display text-3xl sm:text-[34px] font-bold tracking-[-0.025em] text-[#0B1B3B]">
+              <h1 className="font-display text-3xl sm:text-[34px] font-bold tracking-[-0.025em] text-[#3A2859]">
                 {circle.name}
               </h1>
             )}
@@ -235,14 +235,14 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
                   setCircleNameDraft(circle.name);
                   setEditingName(true);
                 }}
-                className="text-xs font-medium text-[#1D4ED8] hover:underline cursor-pointer"
+                className="text-xs font-medium text-[#7652BA] hover:underline cursor-pointer"
               >
                 Rename circle
               </button>
             )}
           </div>
           <p className="text-sm text-slate-600 mt-1.5">
-            Invite code: <strong className="font-mono text-[#0B1B3B]">{circle.inviteCode}</strong>
+            Invite code: <strong className="font-mono text-[#3A2859]">{circle.inviteCode}</strong>
             <span className="mx-2" aria-hidden="true">·</span>
             No one is ever tracked without explicit consent. Stop sharing at any time.
           </p>
@@ -251,7 +251,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
         <button
           type="button"
           onClick={() => setShowInviteForm((v) => !v)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors shrink-0 self-start lg:self-auto cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#7652BA] text-white text-sm font-semibold hover:bg-[#6340A3] transition-colors shrink-0 self-start lg:self-auto cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           Invite Family Member
@@ -259,7 +259,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
       </div>
 
       {statusFeedback && (
-        <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-3 text-xs text-[#1E3A8A] flex items-center justify-between gap-4">
+        <div className="rounded-xl bg-[#F3EEFC] border border-[#DED1F6] px-4 py-3 text-xs text-[#573691] flex items-center justify-between gap-4">
           <span>{statusFeedback}</span>
           <button type="button" onClick={() => setStatusFeedback(null)} className="cursor-pointer">
             <X className="w-4 h-4" />
@@ -268,15 +268,15 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
       )}
 
       {/* Your Shared Status Bar */}
-      <div className="rounded-2xl bg-[#0B1B3B] text-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-elevated">
+      <div className="rounded-2xl bg-[#3A2859] text-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-elevated">
         <div>
-          <p className="text-xs font-semibold text-[#5EEAD4]">Your Voluntary Status ({userName})</p>
+          <p className="text-xs font-semibold text-[#F4CBE0]">Your Voluntary Status ({userName})</p>
           <p className="text-sm text-slate-200 mt-1">
             Location sharing:{' '}
             <strong className="uppercase">{circle.yourSharingStatus}</strong>
             <span className="mx-2" aria-hidden="true">·</span>
             Safety status:{' '}
-            <strong className={circle.yourSafetyStatus === 'safe' ? 'text-[#86EFAC]' : 'text-[#FCA5A5]'}>
+            <strong className={circle.yourSafetyStatus === 'safe' ? 'text-[#F2CBE3]' : 'text-[#FCA5A5]'}>
               {circle.yourSafetyStatus === 'safe' ? "I'm Safe" : circle.yourSafetyStatus === 'need-help' ? 'Need Help' : 'Not set'}
             </strong>
           </p>
@@ -287,7 +287,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
             type="button"
             onClick={() => setMySharing('live')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              circle.yourSharingStatus === 'live' ? 'bg-[#0D9488] text-white' : 'bg-white/12 hover:bg-white/20 text-white'
+              circle.yourSharingStatus === 'live' ? 'bg-[#A86495] text-white' : 'bg-white/12 hover:bg-white/20 text-white'
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
@@ -317,7 +317,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
           <button
             type="button"
             onClick={() => setMySafety('safe')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#8F4E7E] hover:bg-[#6F3560] text-white text-xs font-semibold cursor-pointer"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             I&rsquo;m Safe
@@ -344,18 +344,18 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
             value={inviteName}
             onChange={(e) => setInviteName(e.target.value)}
             placeholder="Family member name"
-            className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+            className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
           />
           <input
             type="text"
             value={inviteRel}
             onChange={(e) => setInviteRel(e.target.value)}
             placeholder="Relationship (e.g., Sister)"
-            className="sm:w-52 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+            className="sm:w-52 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B1B3B] text-white text-sm font-semibold hover:bg-[#132954] cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#3A2859] text-white text-sm font-semibold hover:bg-[#4C3572] cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Send Invite
@@ -376,7 +376,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
                   <AlertTriangle className="w-4 h-4" />
                   Family Proximity Safety Update (DEMO DATA)
                 </div>
-                <p className="text-sm font-semibold text-[#0B1B3B]">
+                <p className="text-sm font-semibold text-[#3A2859]">
                   Your {member.relationship.toLowerCase()} ({member.name}) is approximately{' '}
                   <span className="tabular-nums">{distanceKm} km</span> from an area with a reported{' '}
                   {HAZARD_META[hazard.type].shortLabel.toLowerCase()} risk.
@@ -400,7 +400,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
 
       {/* Family Map + Member Directory */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#E8EEF5] min-h-[420px]">
+        <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#F4EEF9] min-h-[420px]">
           <div className="w-full h-[420px]">
             <GoogleMap
               mapId={GMP_MAP_ID}
@@ -429,7 +429,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
 
               {circle.yourSharingStatus === 'live' && (
                 <AdvancedMarker position={{ lat: location.lat, lng: location.lng }}>
-                  <span className="bg-[#1D4ED8] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full border-2 border-white shadow">
+                  <span className="bg-[#7652BA] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full border-2 border-white shadow">
                     YOU (Live)
                   </span>
                 </AdvancedMarker>
@@ -445,7 +445,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
                   >
                     <span
                       className="text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full border-2 border-white shadow whitespace-nowrap"
-                      style={{ backgroundColor: m.locationFreshness === 'live' ? '#0F766E' : '#D97706' }}
+                      style={{ backgroundColor: m.locationFreshness === 'live' ? '#7F416F' : '#D97706' }}
                     >
                       {m.locationFreshness === 'live' ? m.relationship : `${m.relationship} (Last known)`}
                     </span>
@@ -458,7 +458,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
         <div className="lg:col-span-6 space-y-5">
           {/* Accepted Members */}
           <div className="rounded-2xl bg-white border border-slate-200 shadow-elevated divide-y divide-slate-100 overflow-hidden">
-            <div className="px-5 py-3.5 bg-[#F8FAFC] flex items-center justify-between text-xs font-semibold text-slate-600">
+            <div className="px-5 py-3.5 bg-[#F7EBF3] flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>Circle Members ({acceptedMembers.length})</span>
               <span>Only consenting live locations appear on map</span>
             </div>
@@ -471,11 +471,11 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
               return (
                 <div key={m.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <span className="w-10 h-10 rounded-full bg-[#0B1B3B] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 rounded-full bg-[#3A2859] text-white text-xs font-bold flex items-center justify-center shrink-0">
                       {initials(m.name)}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[#0B1B3B]">
+                      <p className="text-sm font-semibold text-[#3A2859]">
                         {m.name}{' '}
                         <span className="font-normal text-xs text-slate-500">· {m.relationship}</span>
                       </p>
@@ -483,7 +483,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
                         <span
                           className={`font-semibold ${
                             m.safetyStatus === 'safe'
-                              ? 'text-[#15803D]'
+                              ? 'text-[#6F3560]'
                               : m.safetyStatus === 'need-help'
                               ? 'text-[#B91C1C]'
                               : 'text-slate-500'
@@ -506,7 +506,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
                       </p>
                       {m.sharingStatus === 'live' && m.areaName ? (
                         <p className="text-xs text-slate-600 mt-1 flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#0F766E]" />
+                          <MapPin className="w-3 h-3 text-[#7F416F]" />
                           {m.areaName}
                           {distFromYou !== null ? ` · ${distFromYou} km from you` : ''}
                           {m.lastUpdated ? ` · ${m.lastUpdated}` : ''}
@@ -548,7 +548,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
               {pendingInvites.map((inv) => (
                 <div key={inv.id} className="flex items-center justify-between gap-3 text-sm">
                   <div>
-                    <p className="font-semibold text-[#0B1B3B]">
+                    <p className="font-semibold text-[#3A2859]">
                       {inv.name} <span className="text-xs font-normal text-slate-500">· {inv.relationship}</span>
                     </p>
                     <p className="text-xs text-slate-500">
@@ -560,7 +560,7 @@ export const FamilySafetyPage: React.FC<FamilySafetyPageProps> = ({
                       <button
                         type="button"
                         onClick={() => handleAcceptInvite(inv.id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#7F416F] text-white text-xs font-semibold cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         Accept

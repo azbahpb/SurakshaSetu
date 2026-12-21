@@ -78,7 +78,7 @@ const GoogleRoadRouteLayer: React.FC<{
 
         const created = primary.createPolylines();
         created.forEach((poly) => {
-          poly.setOptions({ strokeColor: '#0D9488', strokeWeight: 5, strokeOpacity: 0.92 });
+          poly.setOptions({ strokeColor: '#A86495', strokeWeight: 5, strokeOpacity: 0.92 });
           poly.setMap(map);
         });
         polylinesRef.current = created;
@@ -245,8 +245,8 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
           className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 shadow-elevated p-6 space-y-4"
         >
           <div>
-            <p className="text-xs font-semibold text-[#0F766E]">Safer Route Suggestion</p>
-            <h2 className="font-display text-xl font-bold text-[#0B1B3B] mt-0.5">
+            <p className="text-xs font-semibold text-[#7F416F]">Safer Route Suggestion</p>
+            <h2 className="font-display text-xl font-bold text-[#3A2859] mt-0.5">
               Plan Your Journey
             </h2>
             <p className="text-xs text-slate-500 mt-1">
@@ -262,7 +262,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                 value={startText}
                 onChange={(e) => setStartText(e.target.value)}
                 placeholder="Starting point"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
               />
             </div>
 
@@ -273,7 +273,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                 value={destText}
                 onChange={(e) => setDestText(e.target.value)}
                 placeholder="Enter destination"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
               />
             </div>
 
@@ -284,7 +284,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                   type="date"
                   value={travelDate}
                   onChange={(e) => setTravelDate(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
                 />
               </div>
               <div>
@@ -293,7 +293,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                   type="time"
                   value={departureTime}
                   onChange={(e) => setDepartureTime(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
                 />
               </div>
             </div>
@@ -306,12 +306,12 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                   value={stopInput}
                   onChange={(e) => setStopInput(e.target.value)}
                   placeholder="Add stop (e.g., School, Clinic)"
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-[#7652BA] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleAddStop}
-                  className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-[#0B1B3B] hover:bg-slate-100 cursor-pointer"
+                  className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-[#3A2859] hover:bg-slate-100 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -321,7 +321,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                   {stops.map((st) => (
                     <span
                       key={st.id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-xs text-slate-700"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EFE0EC] text-xs text-slate-700"
                     >
                       {st.label}
                       <button
@@ -343,7 +343,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
             <button
               type="submit"
               disabled={analyzing}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors cursor-pointer disabled:opacity-60"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#7652BA] text-white text-sm font-semibold hover:bg-[#6340A3] transition-colors cursor-pointer disabled:opacity-60"
             >
               <Route className="w-4 h-4" />
               {analyzing ? 'Analysing...' : 'Analyse Route'}
@@ -354,9 +354,9 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
               onClick={(e) => {
                 void handleAnalyzeRoute(e as unknown as React.FormEvent, true);
               }}
-              className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#0B1B3B] text-white text-sm font-semibold hover:bg-[#132954] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#3A2859] text-white text-sm font-semibold hover:bg-[#4C3572] transition-colors cursor-pointer"
             >
-              <Calendar className="w-4 h-4 text-[#5EEAD4]" />
+              <Calendar className="w-4 h-4 text-[#F4CBE0]" />
               Save to Schedule
             </button>
           </div>
@@ -364,7 +364,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
 
         {/* Interactive Google Route Comparison Map */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#E8EEF5] h-[380px]">
+          <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#F4EEF9] h-[380px]">
             <GoogleMap
               mapId={GMP_MAP_ID}
               internalUsageAttributionIds={GMP_ATTRIBUTION_IDS}
@@ -409,19 +409,19 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
 
               <MapPolyline
                 path={saferPathPts}
-                strokeColor="#1D4ED8"
+                strokeColor="#7652BA"
                 strokeWeight={3.5}
                 strokeOpacity={0.85}
               />
 
               <AdvancedMarker position={{ lat: activeJourney.startLat, lng: activeJourney.startLng }}>
-                <span className="bg-[#1D4ED8] text-white text-[10px] font-bold px-2 py-0.5 rounded border-2 border-white shadow">
+                <span className="bg-[#7652BA] text-white text-[10px] font-bold px-2 py-0.5 rounded border-2 border-white shadow">
                   START
                 </span>
               </AdvancedMarker>
 
               <AdvancedMarker position={{ lat: activeJourney.destLat, lng: activeJourney.destLng }}>
-                <span className="bg-[#0B1B3B] text-white text-[10px] font-bold px-2 py-0.5 rounded border-2 border-white shadow">
+                <span className="bg-[#3A2859] text-white text-[10px] font-bold px-2 py-0.5 rounded border-2 border-white shadow">
                   DESTINATION
                 </span>
               </AdvancedMarker>
@@ -429,12 +429,12 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
 
             <div className="pointer-events-none absolute top-3.5 right-3.5 z-10 bg-white/95 border border-slate-200 rounded-lg px-3 py-2 text-[11px] space-y-1 shadow-sm">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-0.5 bg-[#0D9488] inline-block" />
-                <span className="font-semibold text-[#0B1B3B]">Google Road Route</span>
+                <span className="w-5 h-0.5 bg-[#A86495] inline-block" />
+                <span className="font-semibold text-[#3A2859]">Google Road Route</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-5 h-0.5 bg-[#1D4ED8] inline-block" />
-                <span className="font-semibold text-[#0B1B3B]">Hazard-Detour Corridor</span>
+                <span className="w-5 h-0.5 bg-[#7652BA] inline-block" />
+                <span className="font-semibold text-[#3A2859]">Hazard-Detour Corridor</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-5 border-t-2 border-dashed border-[#DC2626] inline-block" />
@@ -454,7 +454,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                   <span className="mx-2" aria-hidden="true">·</span>
                   <span className="tabular-nums">{activeJourney.date} at {activeJourney.departureTime}</span>
                 </p>
-                <h3 className="font-display text-lg font-bold text-[#0B1B3B] mt-0.5">
+                <h3 className="font-display text-lg font-bold text-[#3A2859] mt-0.5">
                   {activeJourney.startName} → {activeJourney.destName}
                 </h3>
               </div>
@@ -462,7 +462,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                 href={`https://www.google.com/maps/dir/?api=1&origin=${activeJourney.startLat},${activeJourney.startLng}&destination=${activeJourney.destLat},${activeJourney.destLng}&travelmode=driving`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-semibold hover:bg-[#0D9488] shrink-0"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7F416F] text-white text-xs font-semibold hover:bg-[#A86495] shrink-0"
               >
                 <Navigation className="w-3.5 h-3.5" />
                 Open in Google Maps
@@ -470,27 +470,27 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="rounded-xl bg-[#F8FAFC] p-3">
+              <div className="rounded-xl bg-[#F7EBF3] p-3">
                 <p className="text-slate-500">Original distance</p>
-                <p className="font-mono text-base font-bold text-[#0B1B3B] tabular-nums mt-0.5">
+                <p className="font-mono text-base font-bold text-[#3A2859] tabular-nums mt-0.5">
                   {googleRoadMetrics ? `${googleRoadMetrics.km} km` : `${activeJourney.distanceKm} km`}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#F0FDFA] p-3">
-                <p className="text-[#0F766E]">Safer detour</p>
-                <p className="font-mono text-base font-bold text-[#0F766E] tabular-nums mt-0.5">
+              <div className="rounded-xl bg-[#FDF0F7] p-3">
+                <p className="text-[#7F416F]">Safer detour</p>
+                <p className="font-mono text-base font-bold text-[#7F416F] tabular-nums mt-0.5">
                   {activeJourney.saferDistanceKm} km
                 </p>
               </div>
-              <div className="rounded-xl bg-[#F8FAFC] p-3">
+              <div className="rounded-xl bg-[#F7EBF3] p-3">
                 <p className="text-slate-500">Road ETA</p>
-                <p className="font-mono text-base font-bold text-[#0B1B3B] tabular-nums mt-0.5">
+                <p className="font-mono text-base font-bold text-[#3A2859] tabular-nums mt-0.5">
                   {googleRoadMetrics ? `${googleRoadMetrics.mins} min` : `${activeJourney.estMinutes} min`}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#F0FDFA] p-3">
-                <p className="text-[#0F766E]">Safer ETA</p>
-                <p className="font-mono text-base font-bold text-[#0F766E] tabular-nums mt-0.5">
+              <div className="rounded-xl bg-[#FDF0F7] p-3">
+                <p className="text-[#7F416F]">Safer ETA</p>
+                <p className="font-mono text-base font-bold text-[#7F416F] tabular-nums mt-0.5">
                   {activeJourney.saferEstMinutes} min
                 </p>
               </div>
@@ -499,7 +499,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
             <p className={`text-sm leading-relaxed rounded-xl px-4 py-3 flex items-start gap-2.5 ${
               activeJourney.hazardsAlongRoute.length > 0
                 ? 'bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E]'
-                : 'bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534]'
+                : 'bg-[#FDECF5] border border-[#EBC3DA] text-[#632C55]'
             }`}>
               {activeJourney.hazardsAlongRoute.length > 0 ? (
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -510,7 +510,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
             </p>
 
             <p className="text-[11px] text-slate-500 flex items-start gap-1.5 leading-relaxed">
-              <Info className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0 mt-0.5" />
+              <Info className="w-3.5 h-3.5 text-[#7652BA] shrink-0 mt-0.5" />
               <span>
                 Data limitation: Suggested geometry avoids mapped DEMO DATA risk zones. Never assume
                 a route is completely safe—check live traffic closures and municipal advisories.
@@ -524,7 +524,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
       <div className="rounded-2xl bg-white border border-slate-200 shadow-elevated p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#0B1B3B]">
+            <h2 className="font-display text-lg font-bold text-[#3A2859]">
               Daily Schedule Monitoring
             </h2>
             <p className="text-xs text-slate-500">
@@ -544,8 +544,8 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
               <div key={trip.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <Clock className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                    <span className="font-semibold text-[#0B1B3B] tabular-nums">
+                    <Clock className="w-3.5 h-3.5 text-[#7652BA]" />
+                    <span className="font-semibold text-[#3A2859] tabular-nums">
                       {trip.date} · {trip.departureTime}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -553,7 +553,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                       {RISK_STYLES[trip.riskLevel].label}
                     </span>
                   </div>
-                  <p className="text-sm font-semibold text-[#0B1B3B]">
+                  <p className="text-sm font-semibold text-[#3A2859]">
                     {trip.startName} → {trip.destName}
                   </p>
                   {trip.conditionChangedAlert && (
@@ -567,7 +567,7 @@ export const SaferRoutePanel: React.FC<SaferRoutePanelProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveJourney(trip)}
-                    className="px-3 py-1.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold hover:bg-[#DBEAFE] cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#F3EEFC] text-[#7652BA] text-xs font-semibold hover:bg-[#EBE2FA] cursor-pointer"
                   >
                     View route
                   </button>

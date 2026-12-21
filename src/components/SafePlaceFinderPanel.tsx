@@ -105,9 +105,9 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-[#0B1B3B] text-white p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-elevated">
+      <div className="rounded-2xl bg-[#3A2859] text-white p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-elevated">
         <div className="space-y-1.5 max-w-2xl">
-          <p className="text-xs font-semibold text-[#5EEAD4]">
+          <p className="text-xs font-semibold text-[#F4CBE0]">
             {livePlaces.length > 0
               ? 'Live Hospitals, Police & Fire via Google Places · Shelters DEMO'
               : 'Find Your Nearest Safe Place · DEMO DATA'}
@@ -126,7 +126,7 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
             <button
               type="button"
               onClick={() => onRouteToPlace({ name: safestLocation.name, lat: safestLocation.lat, lng: safestLocation.lng })}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-[#14B8A6] text-white text-xs sm:text-sm font-bold tracking-wide transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#A86495] hover:bg-[#C489B4] text-white text-xs sm:text-sm font-bold tracking-wide transition-colors cursor-pointer"
             >
               <Navigation className="w-4 h-4" />
               GET DIRECTIONS TO SAFEST AVAILABLE LOCATION
@@ -145,7 +145,7 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
               onClick={() => setDisasterFilter(df.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 disasterFilter === df.id
-                  ? 'bg-[#0F766E] text-white'
+                  ? 'bg-[#7F416F] text-white'
                   : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -158,7 +158,7 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as 'all' | SafePlaceCategory)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0B1B3B] focus:border-[#1D4ED8] focus:outline-none"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#3A2859] focus:border-[#7652BA] focus:outline-none"
             aria-label="Filter by facility category"
           >
             {CATEGORY_FILTERS.map((c) => (
@@ -172,15 +172,15 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
             onClick={() => {
               void onRequestGps();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#0B1B3B] hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#3A2859] hover:bg-slate-50 cursor-pointer"
           >
-            <LocateFixed className="w-3.5 h-3.5 text-[#1D4ED8]" />
+            <LocateFixed className="w-3.5 h-3.5 text-[#7652BA]" />
             GPS
           </button>
           <button
             type="button"
             onClick={onOpenLocationPicker}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#0B1B3B] hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#3A2859] hover:bg-slate-50 cursor-pointer"
           >
             <Search className="w-3.5 h-3.5 text-slate-500" />
             Change area
@@ -190,7 +190,7 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
 
       {/* Map + Selected Facility List */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#E8EEF5] h-[440px]">
+        <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-slate-200 shadow-elevated bg-[#F4EEF9] h-[440px]">
           <GoogleMap
             mapId={GMP_MAP_ID}
             internalUsageAttributionIds={GMP_ATTRIBUTION_IDS}
@@ -204,12 +204,12 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
             <FitBoundsHelper pointsKey={boundsKey} points={boundsPoints} padding={45} />
 
             <AdvancedMarker position={{ lat: location.lat, lng: location.lng }} title="You are here">
-              <div className="w-4 h-4 rounded-full bg-[#1D4ED8] border-[3px] border-white shadow-md" />
+              <div className="w-4 h-4 rounded-full bg-[#7652BA] border-[3px] border-white shadow-md" />
             </AdvancedMarker>
 
             {filteredPlaces.map((p) => {
               const isSelected = activePlace?.id === p.id;
-              const bg = p.isVerifiedEvacuationShelter ? '#16A34A' : '#0B1B3B';
+              const bg = p.isVerifiedEvacuationShelter ? '#8F4E7E' : '#3A2859';
               return (
                 <AdvancedMarker
                   key={p.id}
@@ -246,7 +246,7 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
                   key={place.id}
                   onClick={() => setSelectedId(place.id)}
                   className={`rounded-2xl bg-white border p-5 transition-all cursor-pointer space-y-2.5 ${
-                    isSelected ? 'border-[#0F766E] shadow-elevated' : 'border-slate-200 hover:border-slate-300'
+                    isSelected ? 'border-[#7F416F] shadow-elevated' : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -254,7 +254,7 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
                       <p className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
                         <span
                           className={`font-semibold ${
-                            place.isVerifiedEvacuationShelter ? 'text-[#15803D]' : 'text-[#0B1B3B]'
+                            place.isVerifiedEvacuationShelter ? 'text-[#6F3560]' : 'text-[#3A2859]'
                           }`}
                         >
                           {place.category}
@@ -266,16 +266,16 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
                             : 'General facility — not an evacuation shelter'}
                         </span>
                       </p>
-                      <h3 className="font-display text-base font-bold text-[#0B1B3B] mt-0.5 flex items-center gap-2">
+                      <h3 className="font-display text-base font-bold text-[#3A2859] mt-0.5 flex items-center gap-2">
                         {place.isVerifiedEvacuationShelter ? (
-                          <ShieldCheck className="w-4 h-4 text-[#16A34A] shrink-0" />
+                          <ShieldCheck className="w-4 h-4 text-[#8F4E7E] shrink-0" />
                         ) : (
                           <Building2 className="w-4 h-4 text-slate-500 shrink-0" />
                         )}
                         {place.name}
                       </h3>
                     </div>
-                    <span className="font-mono text-xs font-bold text-[#1D4ED8] tabular-nums shrink-0">
+                    <span className="font-mono text-xs font-bold text-[#7652BA] tabular-nums shrink-0">
                       {place.distanceKm} km
                     </span>
                   </div>
@@ -297,7 +297,7 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
                         e.stopPropagation();
                         onRouteToPlace({ name: place.name, lat: place.lat, lng: place.lng });
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7652BA] text-white text-xs font-semibold hover:bg-[#6340A3] cursor-pointer"
                     >
                       <Navigation className="w-3.5 h-3.5" />
                       Plan Safer Route
@@ -307,9 +307,9 @@ export const SafePlaceFinderPanel: React.FC<SafePlaceFinderPanelProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-[#0B1B3B] text-xs font-semibold hover:bg-slate-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-[#3A2859] text-xs font-semibold hover:bg-slate-50"
                     >
-                      <PhoneCall className="w-3.5 h-3.5 text-[#0F766E]" />
+                      <PhoneCall className="w-3.5 h-3.5 text-[#7F416F]" />
                       Google Maps
                     </a>
                   </div>

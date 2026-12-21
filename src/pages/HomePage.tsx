@@ -33,6 +33,7 @@ import type {
   WeatherData,
 } from '../types/suraksha';
 import { getAqiTone, RISK_STYLES } from '../services/surakshaData';
+import { INDIA_REGIONAL_PULSE } from '../data/indiaPreparednessData';
 import { HeroPhoneMockup } from '../components/HeroPhoneMockup';
 import { WeatherIcon } from '../components/WeatherIcon';
 import { DailySafetyCheckIn } from '../components/DailySafetyCheckIn';
@@ -86,6 +87,13 @@ export const HomePage: React.FC<HomePageProps> = ({
   approvedAlerts,
 }) => {
   const [sourceFilter, setSourceFilter] = useState<'All' | SourceCategory>('All');
+  const [safeCheckInNote, setSafeCheckInNote] = useState<string | null>(null);
+
+  const handleQuickSafe = () => {
+    onMarkSafe();
+    const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setSafeCheckInNote(`Safe location noted at ${location.name} (${timeLabel}).`);
+  };
 
   const filteredAlerts = useMemo(() => {
     if (sourceFilter === 'All') return alerts;
@@ -102,56 +110,96 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#F6F9FD] to-[#F6F8FB] border-b border-slate-200/70">
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#FAF0F6] to-[#FDF2F6] border-b border-[#E7CFE0]/80">
         <div
-          className="absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_78%_30%,rgba(29,78,216,0.09),transparent_58%),radial-gradient(ellipse_at_12%_15%,rgba(13,148,136,0.07),transparent_50%)] pointer-events-none"
+          className="absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(ellipse_at_78%_30%,rgba(118,82,186,0.14),transparent_58%),radial-gradient(ellipse_at_12%_15%,rgba(244,203,224,0.45),transparent_52%)] pointer-events-none"
+          aria-hidden="true"
+        />
+        {/* Floating translucent 3D ambient spheres */}
+        <div
+          className="orb-float hidden md:block pointer-events-none absolute -top-12 right-[10%] w-44 h-44 rounded-full hero-orb-lavender opacity-75"
+          aria-hidden="true"
+        />
+        <div
+          className="orb-float-delayed hidden md:block pointer-events-none absolute bottom-10 right-[34%] w-24 h-24 rounded-full hero-orb-pink opacity-85"
+          aria-hidden="true"
+        />
+        <div
+          className="orb-float hidden lg:block pointer-events-none absolute top-24 -left-10 w-36 h-36 rounded-full hero-orb-pink opacity-60"
           aria-hidden="true"
         />
 
         <div className="relative max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-14 lg:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             <div className="lg:col-span-7 max-w-2xl">
-              <p className="text-[14px] font-semibold tracking-[0.01em] text-[#0F766E]">
+              <p className="text-[14px] font-semibold tracking-[0.01em] text-[#7F416F]">
                 Action to Precaution.
               </p>
 
-              <h1 className="font-display mt-3 text-[clamp(2.25rem,4.1vw,3.65rem)] font-bold leading-[1.09] tracking-[-0.03em] text-[#0B1B3B] [text-wrap:balance]">
-                Welcome to SurakshaSetu,{' '}
-                <span className="text-[#1D4ED8]">{userProfile.name}!</span>
+              <h1 className="font-display mt-3 text-[clamp(2.25rem,4.1vw,3.65rem)] font-bold leading-[1.09] tracking-[-0.03em] text-[#3A2859] [text-wrap:balance]">
+                Hii <span className="text-[#7652BA]">{userProfile.name}</span>, how can
+                SurakshaSetu help you?
               </h1>
 
-              <h2 className="font-display mt-4 text-[clamp(1.35rem,2.1vw,1.8rem)] font-semibold tracking-[-0.02em] text-slate-800">
-                How may I help you today?
+              <h2 className="font-display mt-4 text-[clamp(1.2rem,1.9vw,1.55rem)] font-semibold tracking-[-0.02em] text-slate-700">
+                Calm weather, air quality, and emergency readiness in one place.
               </h2>
 
-              <p className="mt-4 text-[16px] leading-[1.68] text-slate-600 max-w-[58ch]">
-                SurakshaSetu brings weather awareness, air quality guidance, and clear local risk
-                visibility together—helping you and your community stay informed, calm, and
-                prepared before everyday environmental hazards escalate.
+              <p className="mt-3 text-[15px] leading-[1.68] text-slate-600 max-w-[58ch]">
+                SurakshaSetu brings Google weather &amp; air quality readings, India-wide risk
+                awareness, and AI preparedness guidance together—helping you and your family move
+                from awareness to calm precaution.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              {/* Prominent I'm Safe / I Need Help Status Actions */}
+              <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md">
+                <button
+                  type="button"
+                  onClick={handleQuickSafe}
+                  className="btn-3d-safe inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-white text-[15px] font-semibold cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4.5 h-4.5" />
+                  I&apos;m Safe
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenEmergencySheet}
+                  className="btn-3d-danger inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-white text-[15px] font-semibold cursor-pointer"
+                >
+                  <AlertTriangle className="w-4.5 h-4.5" />
+                  I Need Help
+                </button>
+              </div>
+
+              {safeCheckInNote && (
+                <p className="mt-3 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FCEBF4] border border-[#EBC4DC] shadow-sm text-xs font-medium text-[#632C55]">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>{safeCheckInNote}</span>
+                </p>
+              )}
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigate('ai-assistant')}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#1D4ED8] text-white text-[15px] font-semibold shadow-[0_10px_24px_-6px_rgba(29,78,216,0.45)] hover:bg-[#1E40AF] active:scale-[0.99] transition-all whitespace-nowrap cursor-pointer"
+                  className="btn-3d-lavender inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold whitespace-nowrap cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
-                  Open AI Assistant
+                  Open Suraksha AI
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('risk-map')}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-white border border-slate-300 text-[#0B1B3B] text-[15px] font-semibold hover:bg-slate-50 hover:border-slate-400 transition-colors whitespace-nowrap cursor-pointer"
+                  className="btn-3d-light inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[#3A2859] text-sm font-semibold whitespace-nowrap cursor-pointer"
                 >
-                  <Compass className="w-4 h-4 text-[#0F766E]" />
+                  <Compass className="w-4 h-4 text-[#7F416F]" />
                   Explore Risk Map
                 </button>
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-slate-500">
-                <span className="inline-flex items-center gap-1.5 text-[#0B1B3B] font-medium">
-                  <MapPin className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <span className="inline-flex items-center gap-1.5 text-[#3A2859] font-medium">
+                  <MapPin className="w-3.5 h-3.5 text-[#7652BA]" />
                   {location.name}
                   {location.region ? `, ${location.region}` : ''}
                 </span>
@@ -159,7 +207,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenLocationPicker}
-                  className="text-[#1D4ED8] font-medium hover:underline cursor-pointer"
+                  className="text-[#7652BA] font-medium hover:underline cursor-pointer"
                 >
                   Change location
                 </button>
@@ -188,7 +236,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-14">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-[#0B1B3B]">
+            <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-[#3A2859]">
               Local Conditions Overview
             </h2>
             <p className="text-sm text-slate-600 mt-1">
@@ -198,7 +246,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <button
             type="button"
             onClick={onRetryData}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#1D4ED8] hover:text-[#0B1B3B] transition-colors self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#7652BA] hover:text-[#3A2859] transition-colors self-start sm:self-auto cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${isLoadingData ? 'animate-spin' : ''}`} />
             Refresh readings
@@ -218,9 +266,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="scene-3d grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Weather Panel */}
-          <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-6 flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-3xl card-3d p-6 flex flex-col justify-between">
             {isLoadingData && !weather ? (
               <div className="animate-pulse space-y-5">
                 <div className="h-4 w-28 bg-slate-200 rounded" />
@@ -235,7 +283,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <>
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                    <span className="font-semibold text-[#0B1B3B]">Weather</span>
+                    <span className="font-semibold text-[#3A2859]">Weather</span>
                     <span className="tabular-nums">
                       {weather?.isLive ? `Live · ${weather.sourceName}` : 'DEMO DATA'} · {weather?.updatedAt}
                     </span>
@@ -243,7 +291,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   <div className="mt-5 flex items-center justify-between gap-4">
                     <div>
-                      <div className="font-display text-5xl font-bold tracking-[-0.03em] text-[#0B1B3B] tabular-nums">
+                      <div className="font-display text-5xl font-bold tracking-[-0.03em] text-[#3A2859] tabular-nums">
                         {weather ? `${weather.temperatureC}°C` : '—'}
                       </div>
                       <p className="text-[15px] font-medium text-slate-700 mt-1">
@@ -253,26 +301,26 @@ export const HomePage: React.FC<HomePageProps> = ({
                         Feels like {weather?.feelsLikeC ?? '—'}°C · Humidity {weather?.humidityPct ?? '—'}% · Wind {weather?.windKmh ?? '—'} km/h
                       </p>
                     </div>
-                    <div className="w-16 h-16 rounded-2xl bg-[#EFF6FF] flex items-center justify-center text-[#1D4ED8] shrink-0">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F7F3FD] to-[#E9DFFA] icon-3d flex items-center justify-center text-[#7652BA] shrink-0">
                       <WeatherIcon code={weather?.weatherCode ?? 2} className="w-9 h-9" />
                     </div>
                   </div>
                 </div>
 
                 {weather && weather.forecast.length > 0 && (
-                  <div className="mt-7 pt-5 border-t border-slate-100">
+                  <div className="mt-7 pt-5 border-t border-[#E7CFE0]/60">
                     <p className="text-xs font-medium text-slate-500 mb-3">5-day outlook</p>
                     <div className="grid grid-cols-5 gap-2">
                       {weather.forecast.map((day) => (
                         <div
                           key={day.dateLabel}
-                          className="rounded-xl bg-[#F8FAFC] py-2.5 px-1.5 text-center flex flex-col items-center gap-1"
+                          className="subtile-3d rounded-xl py-2.5 px-1.5 text-center flex flex-col items-center gap-1"
                         >
                           <span className="text-[11px] font-medium text-slate-600">
                             {day.dayName}
                           </span>
-                          <WeatherIcon code={day.weatherCode} className="w-4 h-4 text-[#1D4ED8]" />
-                          <span className="font-mono text-[11px] font-semibold text-[#0B1B3B] tabular-nums">
+                          <WeatherIcon code={day.weatherCode} className="w-4 h-4 text-[#7652BA]" />
+                          <span className="font-mono text-[11px] font-semibold text-[#3A2859] tabular-nums">
                             {day.tempMax}°
                           </span>
                           <span className="font-mono text-[10px] text-slate-400 tabular-nums">
@@ -288,7 +336,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Air Quality Panel */}
-          <div className="lg:col-span-4 rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-6 flex flex-col justify-between">
+          <div className="lg:col-span-4 rounded-3xl card-3d p-6 flex flex-col justify-between">
             {isLoadingData && !airQuality ? (
               <div className="animate-pulse space-y-5">
                 <div className="h-4 w-24 bg-slate-200 rounded" />
@@ -300,8 +348,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               <>
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                    <span className="font-semibold text-[#0B1B3B] inline-flex items-center gap-1.5">
-                      <Wind className="w-3.5 h-3.5 text-[#0F766E]" />
+                    <span className="font-semibold text-[#3A2859] inline-flex items-center gap-1.5">
+                      <Wind className="w-3.5 h-3.5 text-[#7F416F]" />
                       Air Quality (US AQI)
                     </span>
                     <span className="tabular-nums">
@@ -310,7 +358,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
 
                   <div className="mt-5 flex items-baseline gap-3">
-                    <span className="font-display text-5xl font-bold tracking-[-0.03em] text-[#0B1B3B] tabular-nums">
+                    <span className="font-display text-5xl font-bold tracking-[-0.03em] text-[#3A2859] tabular-nums">
                       {airQuality?.aqi ?? '—'}
                     </span>
                     <span
@@ -322,10 +370,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   {/* Colour-coded bar indicator */}
                   <div className="mt-5">
-                    <div className="h-2.5 w-full rounded-full bg-gradient-to-r from-[#16A34A] via-[#D97706] to-[#DC2626] relative">
+                    <div className="h-3 w-full rounded-full bg-gradient-to-r from-[#8F4E7E] via-[#D97706] to-[#DC2626] relative shadow-[inset_0_2px_4px_rgba(41,28,62,0.2)]">
                       {airQuality && (
                         <span
-                          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-[3px] shadow-sm transition-all duration-300"
+                          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-white border-[3px] shadow-[0_4px_10px_rgba(41,28,62,0.28)] transition-all duration-300"
                           style={{ left: `${aqiBarPercent}%`, borderColor: aqiTone.hex }}
                           aria-label={`AQI position ${airQuality.aqi}`}
                         />
@@ -359,10 +407,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Active Location Panel */}
-          <div className="lg:col-span-3 rounded-2xl bg-[#0B1B3B] text-white shadow-elevated p-6 flex flex-col justify-between">
+          <div className="lg:col-span-3 rounded-3xl card-3d-dark text-white p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between text-xs text-slate-300">
-                <span className="font-semibold text-[#5EEAD4]">Your Location</span>
+                <span className="font-semibold text-[#F4CBE0]">Your Location</span>
                 <span>{location.isGpsDetected ? 'GPS' : 'Selected'}</span>
               </div>
 
@@ -370,10 +418,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <p className="font-display text-2xl font-bold tracking-[-0.02em] leading-tight">
                   {location.name}
                 </p>
-                <p className="text-sm text-slate-300 mt-1">
+                <p className="text-sm text-[#EADFF5] mt-1">
                   {[location.region, location.country].filter(Boolean).join(', ')}
                 </p>
-                <p className="font-mono text-xs text-slate-400 mt-3 tabular-nums">
+                <p className="font-mono text-xs text-[#C9B6F0]/85 mt-3 tabular-nums">
                   {location.lat.toFixed(4)}° N, {location.lng.toFixed(4)}° E
                 </p>
               </div>
@@ -386,15 +434,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                   void onRequestGps();
                 }}
                 disabled={isDetectingGps}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/18 text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 border border-white/18 border-b-2 border-b-[#1E1330]/60 shadow-[0_8px_16px_-6px_rgba(0,0,0,0.28)] active:translate-y-[1px] text-white text-sm font-medium transition-all cursor-pointer disabled:opacity-60"
               >
-                <LocateFixed className="w-4 h-4 text-[#5EEAD4]" />
+                <LocateFixed className="w-4 h-4 text-[#F4CBE0]" />
                 {isDetectingGps ? 'Detecting...' : 'Detect GPS'}
               </button>
               <button
                 type="button"
                 onClick={onOpenLocationPicker}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#0B1B3B] text-sm font-semibold hover:bg-slate-100 transition-colors cursor-pointer"
+                className="btn-3d-light w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[#3A2859] text-sm font-semibold cursor-pointer"
               >
                 Change Location
               </button>
@@ -416,7 +464,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Quick Actions */}
       <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-14">
         <div className="mb-6">
-          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0B1B3B]">
+          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#3A2859]">
             Quick Actions
           </h2>
           <p className="text-sm text-slate-600 mt-1">
@@ -430,21 +478,21 @@ export const HomePage: React.FC<HomePageProps> = ({
               label: 'Check My Location',
               sub: 'Run safety check',
               icon: LocateFixed,
-              tone: 'text-[#1D4ED8] bg-[#EFF6FF]',
+              tone: 'text-[#7652BA] bg-[#F3EEFC]',
               onClick: () => onNavigate('risk-map', { filter: 'checker' }),
             },
             {
               label: 'View Risk Map',
               sub: 'Explore nearby zones',
               icon: Compass,
-              tone: 'text-[#0F766E] bg-[#F0FDFA]',
+              tone: 'text-[#7F416F] bg-[#FDF0F7]',
               onClick: () => onNavigate('risk-map'),
             },
             {
               label: "I'm Safe",
               sub: 'Save local check-in',
               icon: ShieldCheck,
-              tone: 'text-[#15803D] bg-[#F0FDF4]',
+              tone: 'text-[#6F3560] bg-[#FDECF5]',
               onClick: onMarkSafe,
             },
             {
@@ -458,14 +506,14 @@ export const HomePage: React.FC<HomePageProps> = ({
               label: 'Find Safe Places',
               sub: 'Shelters & hospitals',
               icon: Building2,
-              tone: 'text-[#0B1B3B] bg-slate-100',
+              tone: 'text-[#3A2859] bg-slate-100',
               onClick: () => onNavigate('risk-map', { filter: 'safe-places' }),
             },
             {
               label: 'Ask AI Assistant',
               sub: 'Preparedness guide',
               icon: MessageSquare,
-              tone: 'text-[#1D4ED8] bg-[#EFF6FF]',
+              tone: 'text-[#7652BA] bg-[#F3EEFC]',
               onClick: () => onNavigate('ai-assistant'),
             },
           ].map((action) => {
@@ -475,12 +523,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 key={action.label}
                 type="button"
                 onClick={action.onClick}
-                className="group text-left rounded-2xl bg-white border border-slate-200/90 p-4 hover:border-[#1D4ED8]/40 hover:shadow-elevated transition-all duration-200 cursor-pointer"
+                className="group tile-3d text-left rounded-2xl p-4 cursor-pointer"
               >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${action.tone}`}>
+                <div className={`w-10 h-10 rounded-xl icon-3d flex items-center justify-center ${action.tone}`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <p className="mt-3.5 text-[14px] font-semibold text-[#0B1B3B] group-hover:text-[#1D4ED8] transition-colors">
+                <p className="mt-3.5 text-[14px] font-semibold text-[#3A2859] group-hover:text-[#7652BA] transition-colors">
                   {action.label}
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">{action.sub}</p>
@@ -495,7 +543,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2.5">
-              <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-[#0B1B3B]">
+              <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-[#3A2859]">
                 Risk Overview
               </h2>
               <span className="text-[11px] font-semibold text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] px-2 py-0.5 rounded">
@@ -509,7 +557,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-1 p-1 bg-slate-200/60 rounded-xl self-start md:self-auto"
+            className="flex flex-wrap items-center gap-1 p-1 bg-[#EFE0EC]/85 rounded-xl self-start md:self-auto shadow-inner"
             role="tablist"
             aria-label="Filter alerts by source"
           >
@@ -522,10 +570,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSourceFilter(tab)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-white text-[#0B1B3B] shadow-sm'
-                      : 'text-slate-600 hover:text-[#0B1B3B]'
+                      ? 'bg-white text-[#3A2859] shadow-[0_3px_8px_-2px_rgba(58,40,89,0.16)] border-b border-[#E7CFE0]'
+                      : 'text-slate-600 hover:text-[#3A2859]'
                   }`}
                 >
                   {tab}
@@ -535,7 +583,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        <div className="divide-y divide-slate-200 bg-white rounded-2xl border border-slate-200/90 shadow-elevated overflow-hidden">
+        <div className="divide-y divide-[#E7CFE0]/70 rounded-3xl card-3d overflow-hidden">
           {filteredAlerts.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">
               No demonstration items match the selected source filter.
@@ -547,7 +595,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               return (
                 <article
                   key={alert.id}
-                  className="p-6 hover:bg-[#FAFBFD] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                  className="p-6 hover:bg-[#FEF8FB] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-5"
                 >
                   <div className="space-y-2 max-w-3xl">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
@@ -555,7 +603,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {riskStyle.label}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#0B1B3B]">
+                      <span className="font-semibold text-[#3A2859]">
                         {alert.sourceCategory}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -564,13 +612,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <span>{alert.updatedAt}</span>
                     </div>
 
-                    <h3 className="font-display text-lg font-semibold text-[#0B1B3B] flex items-center gap-2">
+                    <h3 className="font-display text-lg font-semibold text-[#3A2859] flex items-center gap-2">
                       <HazardIcon className="w-4 h-4 shrink-0" style={{ color: riskStyle.hex }} />
                       <span>{alert.title}</span>
                     </h3>
 
                     <p className="text-sm text-slate-600 leading-relaxed">{alert.summary}</p>
-                    <p className="text-xs text-[#0F766E] font-medium">
+                    <p className="text-xs text-[#7F416F] font-medium">
                       Recommended step: {alert.action}
                     </p>
                   </div>
@@ -578,7 +626,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('risk-map')}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:text-[#0B1B3B] whitespace-nowrap shrink-0 self-start lg:self-center cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#7652BA] hover:text-[#3A2859] whitespace-nowrap shrink-0 self-start lg:self-center cursor-pointer"
                   >
                     Inspect on map
                     <ArrowRight className="w-4 h-4" />
@@ -593,17 +641,17 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Human-Approved Official Updates from Admin Console */}
       {approvedAlerts.length > 0 && (
         <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-          <div className="rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] p-6 space-y-4">
-            <div className="flex items-center gap-2.5 text-[#15803D]">
+          <div className="rounded-3xl bg-gradient-to-br from-[#FFF5FA] to-[#FDECF5] border border-[#EBC3DA] border-b-4 border-b-[#DDA9C8] shadow-elevated p-6 space-y-4">
+            <div className="flex items-center gap-2.5 text-[#6F3560]">
               <CheckCircle2 className="w-5 h-5" />
-              <h2 className="font-display text-lg font-bold text-[#0B1B3B]">
+              <h2 className="font-display text-lg font-bold text-[#3A2859]">
                 Verified &amp; Coordinator-Approved Safety Updates
               </h2>
             </div>
-            <div className="divide-y divide-[#BBF7D0]">
+            <div className="divide-y divide-[#EBC3DA]">
               {approvedAlerts.map((item) => (
                 <article key={item.id} className="pt-3 first:pt-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#166534]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#632C55]">
                     <span className="font-semibold">{item.title}</span>
                     <span aria-hidden="true">·</span>
                     <span>{item.locationLabel}</span>
@@ -625,7 +673,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Complete SurakshaSetu Ecosystem */}
       <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-16">
         <div className="mb-6">
-          <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-[#0B1B3B]">
+          <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-[#3A2859]">
             Complete Preparedness Ecosystem
           </h2>
           <p className="text-sm text-slate-600 mt-1">
@@ -690,19 +738,69 @@ export const HomePage: React.FC<HomePageProps> = ({
                 key={item.title}
                 type="button"
                 onClick={item.onClick}
-                className="group text-left rounded-2xl bg-white border border-slate-200/90 p-5 hover:border-[#1D4ED8]/40 hover:shadow-elevated transition-all cursor-pointer flex flex-col justify-between"
+                className="group tile-3d text-left rounded-2xl p-5 cursor-pointer flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center mb-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F7F3FD] to-[#E8DFFA] icon-3d text-[#7652BA] flex items-center justify-center mb-3.5">
                     <Icon className="w-4.5 h-4.5" />
                   </div>
-                  <h3 className="font-display text-base font-semibold text-[#0B1B3B] group-hover:text-[#1D4ED8] transition-colors">
+                  <h3 className="font-display text-base font-semibold text-[#3A2859] group-hover:text-[#7652BA] transition-colors">
                     {item.title}
                   </h3>
                   <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{item.desc}</p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E]">
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#7F416F]">
                   Open tool <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* All-India Regional Preparedness Pulse */}
+      <section className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <p className="text-xs font-semibold text-[#7F416F]">
+              All-India Coverage · Demonstration data
+            </p>
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#3A2859] mt-1">
+              Regional Watch Across India
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('risk-map')}
+            className="text-sm font-semibold text-[#7652BA] hover:underline self-start sm:self-auto cursor-pointer"
+          >
+            Open India Risk Map →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {INDIA_REGIONAL_PULSE.map((region) => {
+            const style = RISK_STYLES[region.riskLevel];
+            return (
+              <button
+                key={region.id}
+                type="button"
+                onClick={() => onNavigate('risk-map')}
+                className="tile-3d text-left rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-semibold text-[#7652BA]">{region.regionLabel}</span>
+                    <span className={`font-semibold ${style.textClass}`}>{style.label}</span>
+                  </div>
+                  <p className="font-display text-base font-bold text-[#3A2859] mt-1.5">
+                    {region.city}
+                  </p>
+                  <p className="text-[11px] text-slate-500">{region.state}</p>
+                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">{region.summary}</p>
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded w-fit">
+                  {region.statusTag}
                 </span>
               </button>
             );

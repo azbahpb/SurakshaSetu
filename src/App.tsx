@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import {
   CheckCircle2,
@@ -64,6 +66,8 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AboutPage } from './pages/AboutPage';
 import { useConnectivity } from './hooks/useConnectivity';
 import { getGoogleMapsApiKey } from './services/googleMapsApi';
+import { apiUrl } from './services/apiConfig';
+import { requestNotificationPermission } from './services/androidPermissions';
 
 const STORAGE_PROFILE_KEY = 'surakshasetu_profile_v1';
 const STORAGE_LOCATION_KEY = 'surakshasetu_location_v1';
@@ -111,6 +115,7 @@ function loadSavedLocation(defaultCityId: string): UserLocation {
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>('home');
+  const pageHistoryRef = useRef<AppPage[]>([]);
   const [mapFocus, setMapFocus] = useState<'all' | 'low-risk' | 'checker' | 'safer-route' | 'safe-places'>('all');
   const [emergencyInitialTab, setEmergencyInitialTab] = useState<'sos' | 'alerts' | 'offline'>('sos');
 
@@ -241,8 +246,13 @@ export default function App() {
   };
 
   const handleUpdatePrefs = (next: CheckInPreference) => {
+    const enablingAlerts = next.inWebsiteAlerts && !notificationPrefs.inWebsiteAlerts;
     setNotificationPrefs(next);
     saveNotificationPrefs(next);
+    // Request POST_NOTIFICATIONS strictly when the user explicitly opts in
+    if (enablingAlerts) {
+      void requestNotificationPermission();
+    }
   };
 
   const handleUpdateSafeLocations = (next: SavedSafeLocation[]) => {
@@ -288,7 +298,7 @@ export default function App() {
   const refreshApprovedAlerts = useCallback(async () => {
     if (!navigator.onLine) return;
     try {
-      const res = await fetch('/api/alerts/approved');
+      const res = await fetch(apiUrl('/api/alerts/approved'));
       if (!res.ok) return;
       const data = (await res.json()) as { alerts?: AdminAlertProposal[] };
       if (Array.isArray(data.alerts)) {
@@ -369,6 +379,17 @@ export default function App() {
 
   const handleNavigate = useCallback(
     (page: AppPage, options?: { filter?: 'all' | 'low-risk' | 'checker' | 'safer-route' | 'safe-places' }) => {
+      if (page !== currentPage) {
+        pageHistoryRef.current.push(currentPage);
+        if (pageHistoryRef.current.length > 25) {
+          pageHistoryRef.current.shift();
+        }
+        try {
+          window.history.pushState({ surakshaPage: page }, '', `#${page}`);
+        } catch {
+          // Ignore sandboxed history restrictions
+        }
+      }
       setCurrentPage(page);
       if (page === 'risk-map') {
         setMapFocus(options?.filter ?? 'all');
@@ -380,8 +401,74 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: isLowInternet ? 'auto' : 'smooth' });
       }
     },
-    [isLowInternet]
+    [currentPage, isLowInternet]
   );
+
+  // Android browser / gesture back navigation via History API
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      if (locationPickerOpen) {
+        setLocationPickerOpen(false);
+        return;
+      }
+      if (profileOpen) {
+        setProfileOpen(false);
+        return;
+      }
+      if (emergencyOpen) {
+        setEmergencyOpen(false);
+        return;
+      }
+      const statePage = (event.state as { surakshaPage?: AppPage } | null)?.surakshaPage;
+      if (statePage) {
+        setCurrentPage(statePage);
+        return;
+      }
+      const previous = pageHistoryRef.current.pop();
+      setCurrentPage(previous ?? 'home');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [emergencyOpen, locationPickerOpen, profileOpen]);
+
+  // Native Android hardware back button handling inside Capacitor wrapper
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let handlePromise: ReturnType<typeof CapApp.addListener> | null = null;
+    try {
+      handlePromise = CapApp.addListener('backButton', () => {
+        if (locationPickerOpen) {
+          setLocationPickerOpen(false);
+          return;
+        }
+        if (profileOpen) {
+          setProfileOpen(false);
+          return;
+        }
+        if (emergencyOpen) {
+          setEmergencyOpen(false);
+          return;
+        }
+        const previous = pageHistoryRef.current.pop();
+        if (previous) {
+          setCurrentPage(previous);
+          return;
+        }
+        if (currentPage !== 'home') {
+          setCurrentPage('home');
+          return;
+        }
+        void CapApp.exitApp();
+      });
+    } catch {
+      // Non-native fallback
+    }
+    return () => {
+      if (handlePromise) {
+        void handlePromise.then((h) => h.remove()).catch(() => {});
+      }
+    };
+  }, [currentPage, emergencyOpen, locationPickerOpen, profileOpen]);
 
   const handleMarkSafe = useCallback(() => {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -408,7 +495,7 @@ export default function App() {
       region="IN"
       libraries={['marker', 'routes', 'places']}
     >
-    <div className="min-h-screen flex flex-col bg-[#F6F8FB] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#FDF2F6] text-[#0F172A]">
       {gmpQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -462,7 +549,7 @@ export default function App() {
               </>
             ) : (
               <>
-                <Wifi className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                <Wifi className="w-3.5 h-3.5 text-[#7F416F] shrink-0" />
                 <span>Connected · All modules ready</span>
               </>
             )}
@@ -489,8 +576,8 @@ export default function App() {
                 onClick={toggleManualLowInternet}
                 className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   manualLowInternet
-                    ? 'bg-[#0B1B3B] text-white border-[#0B1B3B]'
-                    : 'bg-[#F8FAFC] text-slate-700 border-slate-200 hover:bg-slate-100'
+                    ? 'bg-[#3A2859] text-white border-[#3A2859]'
+                    : 'bg-[#F7EBF3] text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 {manualLowInternet ? 'Exit Low Data Mode' : 'Low Data Mode'}
@@ -666,9 +753,9 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-[#0B1B3B] text-white shadow-elevated px-4 py-3.5 flex items-start gap-3 border border-white/10"
+          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-[#3A2859] text-white shadow-elevated px-4 py-3.5 flex items-start gap-3 border border-white/10"
         >
-          <CheckCircle2 className="w-5 h-5 text-[#5EEAD4] shrink-0 mt-0.5" />
+          <CheckCircle2 className="w-5 h-5 text-[#F4CBE0] shrink-0 mt-0.5" />
           <p className="text-xs leading-relaxed flex-1">{safeToast}</p>
           <button
             type="button"

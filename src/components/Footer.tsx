@@ -8,12 +8,12 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="bg-[#0B1B3B] text-slate-300 mt-20">
+    <footer className="bg-[#3A2859] text-slate-300 mt-20">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-5">
             <BrandMark inverted />
-            <p className="mt-3 text-sm font-medium text-[#5EEAD4]">
+            <p className="mt-3 text-sm font-medium text-[#F4CBE0]">
               Action to Precaution.
             </p>
             <p className="mt-4 text-sm text-slate-300/85 max-w-md leading-relaxed">

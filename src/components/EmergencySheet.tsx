@@ -28,7 +28,7 @@ export const EmergencySheet: React.FC<EmergencySheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#071229]/55 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#291C3E]/55 backdrop-blur-[2px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="emergency-sheet-title"
@@ -71,7 +71,7 @@ export const EmergencySheet: React.FC<EmergencySheetProps> = ({
               <a
                 key={item.num}
                 href={`tel:${item.num}`}
-                className="rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-[#FEF2F2] hover:border-[#FECACA] px-4 py-3 transition-colors"
+                className="rounded-xl border border-slate-200 bg-[#F7EBF3] hover:bg-[#FEF2F2] hover:border-[#FECACA] px-4 py-3 transition-colors"
               >
                 <p className="text-[11px] text-slate-500">{item.label}</p>
                 <p className="font-mono text-xl font-bold text-[#B91C1C] tabular-nums mt-0.5">
@@ -89,12 +89,12 @@ export const EmergencySheet: React.FC<EmergencySheetProps> = ({
                   <a
                     key={c.id}
                     href={`tel:${c.phone}`}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2 hover:bg-[#F0FDFA] text-xs"
+                    className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2 hover:bg-[#FDF0F7] text-xs"
                   >
-                    <span className="font-semibold text-[#0B1B3B]">
+                    <span className="font-semibold text-[#3A2859]">
                       {c.name} <span className="font-normal text-slate-500">· {c.relationship}</span>
                     </span>
-                    <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
+                    <span className="font-mono font-semibold text-[#7F416F] tabular-nums">
                       {c.phone}
                     </span>
                   </a>
@@ -110,7 +110,7 @@ export const EmergencySheet: React.FC<EmergencySheetProps> = ({
                 onClose();
                 onNavigate('emergency-help');
               }}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#0B1B3B] text-white text-sm font-semibold hover:bg-[#132954] transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#3A2859] text-white text-sm font-semibold hover:bg-[#4C3572] transition-colors cursor-pointer"
             >
               Open SOS &amp; Emergency Assistant
               <ArrowRight className="w-4 h-4" />

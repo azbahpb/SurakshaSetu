@@ -1,9 +1,11 @@
 import 'dotenv/config';
 import crypto from 'crypto';
+import http from 'http';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import { retrieveDisasterKnowledge } from './src/data/disasterKnowledgeBase.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,7 +45,30 @@ function getAudioGeminiClient(): GoogleGenAI | null {
   return cachedAudioAi;
 }
 
-type SmsProviderType = 'twilio' | 'msg91' | 'webhook' | 'none';
+type SmsProviderType = 'twilio' | 'msg91' | 'exotel' | 'webhook' | 'none';
+
+interface SmsDeliveryRecord {
+  id: string;
+  timestamp: string;
+  kind: 'sos' | 'alert';
+  provider: SmsProviderType;
+  mode: 'live' | 'demo';
+  recipientCount: number;
+  status: 'submitted' | 'demo-preview' | 'failed';
+  locationLabel: string;
+  summary: string;
+}
+
+const smsDeliveryHistory: SmsDeliveryRecord[] = [];
+
+function recordSmsDelivery(entry: Omit<SmsDeliveryRecord, 'id' | 'timestamp'>) {
+  smsDeliveryHistory.unshift({
+    id: `sms-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    ...entry,
+  });
+  if (smsDeliveryHistory.length > 30) smsDeliveryHistory.length = 30;
+}
 
 function getSmsProvider(): SmsProviderType {
   if (
@@ -55,6 +80,13 @@ function getSmsProvider(): SmsProviderType {
   }
   if (process.env.MSG91_AUTH_KEY?.trim()) {
     return 'msg91';
+  }
+  if (
+    process.env.EXOTEL_API_KEY?.trim() &&
+    process.env.EXOTEL_API_TOKEN?.trim() &&
+    process.env.EXOTEL_SID?.trim()
+  ) {
+    return 'exotel';
   }
   if (process.env.SMS_PROVIDER_WEBHOOK_URL?.trim()) {
     return 'webhook';
@@ -172,6 +204,34 @@ function requireAdminAuth(req: express.Request, res: express.Response, next: exp
 
 const app = express();
 app.set('trust proxy', 1);
+
+// Allow Capacitor Android WebView and configured origins to share this backend
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://localhost',
+  'http://localhost',
+  'capacitor://localhost',
+  'http://localhost:3000',
+  ...(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+]);
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_CORS_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-Requested-With');
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(204);
+      return;
+    }
+  }
+  next();
+});
 const ALLOWED_AUDIO_MIME_TYPES = new Set([
   'audio/webm',
   'audio/mp4',
@@ -364,6 +424,20 @@ app.post('/api/assistant', async (req, res) => {
     const weatherContext = safeString(req.body?.weatherContext, 400);
     const hazardsContext = safeString(req.body?.hazardsContext, 1200);
     const emergencyContactsCount = Number(req.body?.emergencyContactsCount) || 0;
+    const answerLength = req.body?.answerLength === 'detailed' ? 'detailed' : 'short';
+    const accessibilityMode = Boolean(req.body?.accessibilityMode);
+
+    // RAG Step: retrieve ranked official Indian disaster preparedness passages
+    const ragResult = retrieveDisasterKnowledge(message, 3);
+    const ragContextBlock =
+      ragResult.passages.length > 0
+        ? ragResult.passages
+            .map(
+              (p, i) =>
+                `[SOURCE ${i + 1}] ${p.title} (${p.publisher}, ${p.section}): ${p.content}`
+            )
+            .join('\n\n')
+        : 'No exact reference passage matched this query — provide careful general preparedness guidance and distinguish clearly that no official document was retrieved.';
 
     const rawHistory = Array.isArray(req.body?.history) ? req.body.history.slice(-6) : [];
     const historyLines = rawHistory
@@ -384,21 +458,34 @@ app.post('/api/assistant', async (req, res) => {
       return;
     }
 
-    const systemInstruction = `You are SurakshaSetu Assistant ("Action to Precaution."), a calm, warm, reassuring community safety and disaster preparedness assistant designed for everyone—especially elderly users, non-technical readers, and multilingual Indian households.
+    const styleGuidance = accessibilityMode
+      ? 'ACCESSIBILITY / ELDERLY-FRIENDLY MODE: Use very short, clear sentences, everyday simple words, calm reassuring tone, and max 4 numbered action steps.'
+      : answerLength === 'detailed'
+      ? 'Provide thorough, well-structured guidance covering immediate steps, preparation, and follow-up precautions.'
+      : 'Keep the reply concise, direct, and easy to scan in 3–5 short lines.';
+
+    const systemInstruction = `You are SURAKSHA AI ("Your Intelligent Disaster Preparedness Companion"), part of SurakshaSetu ("Action to Precaution."), a specialised disaster preparedness and public safety assistant for India.
+
+ACTIVE RESPONSE MODE: ${ragResult.mode}
 
 CRITICAL LANGUAGE RULE:
 - The user's input may be in ${spokenLanguageName} or any other Indian language.
 - Always write your final response fields ("reply", "spokenText", "emergencyActionTip") in clear, simple, everyday ${responseLanguageName}.
-- If the user wrote/spoke in a different language from ${responseLanguageName}, provide a concise accurate translation of what the user asked inside "translatedUserText" (in ${responseLanguageName}). Otherwise set "translatedUserText" to "".
+- If the user wrote/spoke in a different language from ${responseLanguageName}, provide a concise accurate translation inside "translatedUserText". Otherwise set "translatedUserText" to "".
 
-SAFETY & HONESTY RULES:
-- Stay calm, supportive, and reassuring. Never use panic-inducing wording or technical jargon.
-- Give practical, short, step-by-step guidance (3 to 5 clear short lines or numbered steps).
-- Prioritize immediate physical safety during floods, heatwaves, severe AQI, storms, droughts, water scarcity, and medical emergencies.
+STYLE & ACCESSIBILITY:
+- ${styleGuidance}
+
+SAFETY, RAG & HONESTY RULES:
+- Ground safety advice in the RETRIEVED OFFICIAL REFERENCE PASSAGES below wherever applicable. Do not invent official government notices or claim live warnings were retrieved unless shown in context.
+- Clearly distinguish between official reference guidance, community/demo reports, and AI-generated general recommendations.
+- Stay calm, supportive, and reassuring. Never use panic-inducing wording.
 - When life-safety danger is possible, set "isUrgentEmergency" to true and mention India emergency helplines (112 All-in-One, 108 Ambulance, 101 Fire, 1078 NDMA Disaster).
-- NEVER invent live weather, rainfall amounts, or live official warnings. Only cite the exact context supplied below; clearly label anything marked DEMO DATA as sample/demonstration information.
-- If a question depends on local conditions and location is missing, politely ask the user to share or select their location.
-- Keep "spokenText" natural, concise (2–4 easy-to-listen sentences), without markdown symbols or bullets so text-to-speech sounds warm and clear.
+- Never claim to dispatch emergency responders, diagnose medical conditions, or guarantee safety.
+- Keep "spokenText" natural, concise (2–4 easy-to-listen sentences), without markdown symbols.
+
+RETRIEVED OFFICIAL REFERENCE PASSAGES:
+${ragContextBlock}
 
 CURRENT VERIFIED APP CONTEXT:
 - User Location: ${locationContext || 'Not yet provided'}
@@ -479,6 +566,9 @@ CURRENT VERIFIED APP CONTEXT:
       isUrgentEmergency: Boolean(parsed.isUrgentEmergency),
       emergencyActionTip: parsed.emergencyActionTip || '',
       responseLanguage: responseLangCode,
+      answerMode: ragResult.mode,
+      sourceCitations: ragResult.citations,
+      knowledgeConfidence: ragResult.citations.length > 0 ? 'grounded-official' : 'general-ai',
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
@@ -490,6 +580,11 @@ CURRENT VERIFIED APP CONTEXT:
         'I could not connect to the AI service right now. If this is an emergency, please call 112 immediately.',
     });
   }
+});
+
+// Public SMS delivery history (masked counts only — no personal phone numbers exposed)
+app.get('/api/alerts/history', (_req, res) => {
+  res.json({ records: smsDeliveryHistory });
 });
 
 // Honest SMS / SOS dispatch endpoint (rate-limited; DEMO when no SMS provider configured)
@@ -522,6 +617,17 @@ app.post('/api/alerts/send', sosRateLimit, async (req, res) => {
   const smsProvider = getSmsProvider();
 
   if (smsProvider === 'none') {
+    const demoSummary =
+      'Server SMS gateway is not configured yet. Use the one-tap "Open SMS" button beside any contact to send straight from your phone, or add Twilio / MSG91 / Exotel / Webhook credentials in Settings > Secrets.';
+    recordSmsDelivery({
+      kind,
+      provider: 'none',
+      mode: 'demo',
+      recipientCount: recipients.length,
+      status: 'demo-preview',
+      locationLabel,
+      summary: 'Prepared locally for direct Phone SMS (no server gateway configured).',
+    });
     res.json({
       mode: 'demo',
       providerConfigured: false,
@@ -529,8 +635,7 @@ app.post('/api/alerts/send', sosRateLimit, async (req, res) => {
       kind,
       locationLabel,
       mapUrl: safeMapUrl,
-      summary:
-        'Server SMS gateway is not configured yet. Use the one-tap "Open SMS" button beside any contact to send straight from your phone, or add Twilio / MSG91 / Webhook credentials in Settings > Secrets.',
+      summary: demoSummary,
       results: recipients.map((r: { name: string; phone: string; relationship: string }) => ({
         name: r.name,
         phone: r.phone,
@@ -606,6 +711,18 @@ app.post('/api/alerts/send', sosRateLimit, async (req, res) => {
     );
 
     const anySent = results.some((item) => item.status === 'sent');
+    const twilioSummary = anySent
+      ? `Submitted via Twilio to ${results.filter((x) => x.status === 'sent').length} of ${results.length} contact(s).`
+      : 'Twilio could not deliver to the selected contacts. Please use direct Call or Phone SMS.';
+    recordSmsDelivery({
+      kind,
+      provider: 'twilio',
+      mode: 'live',
+      recipientCount: recipients.length,
+      status: anySent ? 'submitted' : 'failed',
+      locationLabel,
+      summary: twilioSummary,
+    });
     res.status(anySent ? 200 : 502).json({
       mode: 'live',
       providerConfigured: true,
@@ -613,9 +730,7 @@ app.post('/api/alerts/send', sosRateLimit, async (req, res) => {
       kind,
       locationLabel,
       mapUrl: safeMapUrl,
-      summary: anySent
-        ? `Submitted via Twilio to ${results.filter((x) => x.status === 'sent').length} of ${results.length} contact(s).`
-        : 'Twilio could not deliver to the selected contacts. Please use direct Call or Phone SMS.',
+      summary: twilioSummary,
       results,
       processedAt: new Date().toISOString(),
     });
@@ -668,6 +783,15 @@ app.post('/api/alerts/send', sosRateLimit, async (req, res) => {
         return;
       }
 
+      recordSmsDelivery({
+        kind,
+        provider: 'msg91',
+        mode: 'live',
+        recipientCount: recipients.length,
+        status: 'submitted',
+        locationLabel,
+        summary: `Message submitted via MSG91 for ${recipients.length} contact(s).`,
+      });
       res.json({
         mode: 'live',
         providerConfigured: true,
@@ -697,7 +821,101 @@ app.post('/api/alerts/send', sosRateLimit, async (req, res) => {
     return;
   }
 
-  // Option 3: Custom HTTPS/HTTP webhook with SSRF guard
+  // Option 3: Exotel (India)
+  if (smsProvider === 'exotel') {
+    const apiKey = process.env.EXOTEL_API_KEY!.trim();
+    const apiToken = process.env.EXOTEL_API_TOKEN!.trim();
+    const sid = process.env.EXOTEL_SID!.trim();
+    const rawSubdomain = process.env.EXOTEL_SUBDOMAIN?.trim() || 'api.exotel.com';
+    const subdomain = /^[a-z0-9.-]+\.exotel\.com$/i.test(rawSubdomain)
+      ? rawSubdomain
+      : 'api.exotel.com';
+    const senderId = process.env.EXOTEL_SENDER_ID?.trim() || 'SRKSET';
+    const authHeader = `Basic ${Buffer.from(`${apiKey}:${apiToken}`).toString('base64')}`;
+    const endpoint = `https://${subdomain}/v1/Accounts/${encodeURIComponent(sid)}/Sms/send.json`;
+
+    const results = await Promise.all(
+      recipients.map(async (r: { name: string; phone: string; relationship: string }) => {
+        const to = normalizeE164Phone(r.phone);
+        if (!to) {
+          return {
+            name: r.name,
+            phone: r.phone,
+            relationship: r.relationship,
+            status: 'failed',
+            detail: 'Invalid phone number format',
+          };
+        }
+        try {
+          const body = new URLSearchParams({
+            From: senderId,
+            To: to,
+            Body: message,
+          });
+          const upstream = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              Authorization: authHeader,
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: body.toString(),
+          });
+          if (!upstream.ok) {
+            return {
+              name: r.name,
+              phone: r.phone,
+              relationship: r.relationship,
+              status: 'failed',
+              detail: 'Exotel rejected this recipient — verify sender ID / DLT template',
+            };
+          }
+          return {
+            name: r.name,
+            phone: r.phone,
+            relationship: r.relationship,
+            status: 'sent',
+            detail: 'Submitted via Exotel',
+          };
+        } catch {
+          return {
+            name: r.name,
+            phone: r.phone,
+            relationship: r.relationship,
+            status: 'failed',
+            detail: 'Network error contacting Exotel',
+          };
+        }
+      })
+    );
+
+    const anySent = results.some((item) => item.status === 'sent');
+    const summary = anySent
+      ? `Submitted via Exotel to ${results.filter((x) => x.status === 'sent').length} of ${results.length} contact(s).`
+      : 'Exotel could not deliver to the selected contacts. Please use direct Call or Phone SMS.';
+    recordSmsDelivery({
+      kind,
+      provider: 'exotel',
+      mode: 'live',
+      recipientCount: recipients.length,
+      status: anySent ? 'submitted' : 'failed',
+      locationLabel,
+      summary,
+    });
+    res.status(anySent ? 200 : 502).json({
+      mode: 'live',
+      providerConfigured: true,
+      delivered: anySent,
+      kind,
+      locationLabel,
+      mapUrl: safeMapUrl,
+      summary,
+      results,
+      processedAt: new Date().toISOString(),
+    });
+    return;
+  }
+
+  // Option 4: Custom HTTPS/HTTP webhook with SSRF guard
   const webhookUrl = process.env.SMS_PROVIDER_WEBHOOK_URL!.trim();
   const providerKey = process.env.SMS_PROVIDER_API_KEY?.trim();
 
@@ -735,6 +953,15 @@ app.post('/api/alerts/send', sosRateLimit, async (req, res) => {
       return;
     }
 
+    recordSmsDelivery({
+      kind,
+      provider: 'webhook',
+      mode: 'live',
+      recipientCount: recipients.length,
+      status: 'submitted',
+      locationLabel,
+      summary: `Message submitted to custom SMS webhook for ${recipients.length} contact(s).`,
+    });
     res.json({
       mode: 'live',
       providerConfigured: true,
@@ -1476,10 +1703,23 @@ app.post('/api/maps/places/nearby', async (req, res) => {
 });
 
 async function startServer() {
+  const httpServer = http.createServer(app);
+
   if (!isProduction) {
+    app.use((req, res, next) => {
+      const accept = req.headers.accept || '';
+      if (req.method === 'GET' && (req.path === '/' || req.path.endsWith('.html') || accept.includes('text/html'))) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
+      next();
+    });
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: { server: httpServer },
+        watch: null,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -1491,7 +1731,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`SurakshaSetu server listening on http://localhost:${PORT}`);
   });
 }

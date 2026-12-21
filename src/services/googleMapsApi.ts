@@ -1,3 +1,4 @@
+import { apiUrl } from './apiConfig';
 import type { AirQualityData, ForecastDay, SafePlace, SafePlaceCategory, UserLocation, WeatherData } from '../types/suraksha';
 
 export const GMP_MAP_ID = 'DEMO_MAP_ID';
@@ -61,7 +62,7 @@ function haversineKmLocal(lat1: number, lng1: number, lat2: number, lng2: number
 export async function fetchGoogleWeather(location: UserLocation): Promise<WeatherData | null> {
   try {
     const res = await fetch(
-      `/api/maps/weather?lat=${encodeURIComponent(location.lat)}&lng=${encodeURIComponent(location.lng)}`
+      apiUrl(`/api/maps/weather?lat=${encodeURIComponent(location.lat)}&lng=${encodeURIComponent(location.lng)}`)
     );
     if (await checkGmpQuotaError(res)) return null;
     if (!res.ok) return null;
@@ -127,7 +128,7 @@ export async function fetchGoogleAirQuality(
   getFallbackDetails: (aqi: number) => Pick<AirQualityData, 'category' | 'precaution'>
 ): Promise<AirQualityData | null> {
   try {
-    const res = await fetch('/api/maps/air-quality', {
+    const res = await fetch(apiUrl('/api/maps/air-quality'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lat: location.lat, lng: location.lng }),
@@ -199,7 +200,7 @@ export async function fetchGoogleAirQuality(
 
 export async function fetchGooglePlacesText(query: string): Promise<UserLocation[] | null> {
   try {
-    const res = await fetch('/api/maps/places/text', {
+    const res = await fetch(apiUrl('/api/maps/places/text'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ textQuery: query }),
@@ -243,7 +244,7 @@ export async function fetchGooglePlacesText(query: string): Promise<UserLocation
 export async function fetchGoogleReverseGeocode(lat: number, lng: number): Promise<UserLocation | null> {
   try {
     const res = await fetch(
-      `/api/maps/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`
+      apiUrl(`/api/maps/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`)
     );
     if (await checkGmpQuotaError(res)) return null;
     if (!res.ok) return null;
@@ -282,7 +283,7 @@ export async function fetchGooglePlacesNearby(
   includedTypes: string[] = ['hospital', 'police', 'fire_station']
 ): Promise<SafePlace[] | null> {
   try {
-    const res = await fetch('/api/maps/places/nearby', {
+    const res = await fetch(apiUrl('/api/maps/places/nearby'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

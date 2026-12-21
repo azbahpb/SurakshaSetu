@@ -1,3 +1,4 @@
+import { apiUrl } from '../services/apiConfig';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
@@ -82,7 +83,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
   useEffect(() => {
     let active = true;
-    fetch('/api/admin/auth/status')
+    fetch(apiUrl('/api/admin/auth/status'))
       .then((r) => r.json())
       .then((data: { needsSetup?: boolean; envConfigured?: boolean }) => {
         if (!active) return;
@@ -104,7 +105,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const fetchOverview = useCallback(async (token: string) => {
     setLoadingOverview(true);
     try {
-      const res = await fetch('/api/admin/overview', {
+      const res = await fetch(apiUrl('/api/admin/overview'), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) {
@@ -135,7 +136,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     setAuthBusy(true);
     try {
       const endpoint = authStatus.needsSetup ? '/api/admin/auth/claim' : '/api/admin/auth/login';
-      const res = await fetch(endpoint, {
+      const res = await fetch(apiUrl(endpoint), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: loginName.trim(), passcode }),
@@ -160,7 +161,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const handleLogout = async () => {
     if (adminToken) {
       try {
-        await fetch('/api/admin/auth/logout', {
+        await fetch(apiUrl('/api/admin/auth/logout'), {
           method: 'POST',
           headers: { Authorization: `Bearer ${adminToken}` },
         });
@@ -177,7 +178,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const handleReviewAlert = async (id: string, decision: 'approve' | 'reject') => {
     if (!adminToken) return;
     try {
-      const res = await fetch(`/api/admin/alerts/${encodeURIComponent(id)}/review`, {
+      const res = await fetch(apiUrl(`/api/admin/alerts/${encodeURIComponent(id)}/review`), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -206,7 +207,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   ) => {
     if (!adminToken) return;
     try {
-      const res = await fetch(`/api/admin/incidents/${encodeURIComponent(id)}`, {
+      const res = await fetch(apiUrl(`/api/admin/incidents/${encodeURIComponent(id)}`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -226,7 +227,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     e.preventDefault();
     if (!adminToken || !newCoordName.trim()) return;
     try {
-      const res = await fetch('/api/admin/coordinators', {
+      const res = await fetch(apiUrl('/api/admin/coordinators'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -251,7 +252,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const handleToggleCoordinator = async (id: string) => {
     if (!adminToken) return;
     try {
-      const res = await fetch(`/api/admin/coordinators/${encodeURIComponent(id)}`, {
+      const res = await fetch(apiUrl(`/api/admin/coordinators/${encodeURIComponent(id)}`), {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${adminToken}` },
       });
@@ -268,14 +269,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     return (
       <div className="max-w-[540px] mx-auto px-4 sm:px-6 py-16">
         <div className="rounded-2xl bg-white border border-slate-200/90 shadow-elevated p-7 sm:p-9">
-          <div className="w-12 h-12 rounded-2xl bg-[#0B1B3B] text-[#5EEAD4] flex items-center justify-center mb-5">
+          <div className="w-12 h-12 rounded-2xl bg-[#3A2859] text-[#F4CBE0] flex items-center justify-center mb-5">
             <KeyRound className="w-6 h-6" />
           </div>
 
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#7F416F]">
             Authorised Personnel Only
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1B3B] mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#3A2859] mt-1">
             {authStatus.needsSetup
               ? 'Set Up Admin Console'
               : 'Admin & Emergency Coordinator Sign In'}
@@ -296,7 +297,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 value={loginName}
                 onChange={(e) => setLoginName(e.target.value)}
                 placeholder="e.g., Ward Coordinator"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 required
               />
             </div>
@@ -311,7 +312,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 onChange={(e) => setPasscode(e.target.value)}
                 minLength={authStatus.needsSetup ? 6 : 1}
                 placeholder="Enter passcode"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                 required
               />
             </div>
@@ -325,7 +326,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             <button
               type="submit"
               disabled={authBusy || !authStatus.loaded}
-              className="w-full py-3 rounded-xl bg-[#0B1B3B] text-white text-sm font-semibold hover:bg-[#1D4ED8] transition-colors disabled:opacity-60 cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#3A2859] text-white text-sm font-semibold hover:bg-[#7652BA] transition-colors disabled:opacity-60 cursor-pointer"
             >
               {authBusy
                 ? 'Verifying...'
@@ -354,14 +355,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#0F766E]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#7F416F]">
             Human-in-the-Loop Governance
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0B1B3B] mt-1.5">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#3A2859] mt-1.5">
             Admin &amp; Emergency Coordinator Console
           </h1>
           <p className="text-sm text-slate-600 mt-2">
-            Signed in as <strong className="text-[#0B1B3B]">{adminActor}</strong> · No AI-identified
+            Signed in as <strong className="text-[#3A2859]">{adminActor}</strong> · No AI-identified
             or unverified alert is published without explicit human approval.
           </p>
         </div>
@@ -372,7 +373,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             onClick={() => {
               void fetchOverview(adminToken);
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0B1B3B] hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#3A2859] hover:bg-slate-50 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingOverview ? 'animate-spin' : ''}`} />
             Refresh
@@ -382,7 +383,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             onClick={() => {
               void handleLogout();
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0B1B3B] text-white text-xs font-semibold hover:bg-[#1D4ED8] cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#3A2859] text-white text-xs font-semibold hover:bg-[#7652BA] cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -394,13 +395,13 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       {overview && (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-8">
           {[
-            { label: 'Risk Reports', value: overview.summary.activeRiskReports, tone: 'text-[#0B1B3B]' },
+            { label: 'Risk Reports', value: overview.summary.activeRiskReports, tone: 'text-[#3A2859]' },
             { label: 'Incoming SOS', value: overview.summary.incomingSosCount, tone: 'text-[#B91C1C]' },
             { label: 'Relay Pending', value: overview.summary.pendingRelayCount, tone: 'text-[#B45309]' },
             { label: 'Unverified Inc.', value: overview.summary.pendingIncidentsCount, tone: 'text-[#B45309]' },
-            { label: 'Awaiting Appr.', value: overview.summary.alertsAwaitingApproval, tone: 'text-[#1D4ED8]' },
-            { label: 'Bldg Updates', value: buildingIssuesCount, tone: 'text-[#0F766E]' },
-            { label: 'Help Requests', value: resourceRequests.length, tone: 'text-[#0B1B3B]' },
+            { label: 'Awaiting Appr.', value: overview.summary.alertsAwaitingApproval, tone: 'text-[#7652BA]' },
+            { label: 'Bldg Updates', value: buildingIssuesCount, tone: 'text-[#7F416F]' },
+            { label: 'Help Requests', value: resourceRequests.length, tone: 'text-[#3A2859]' },
           ].map((stat) => (
             <div
               key={stat.label}
@@ -438,8 +439,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'bg-white text-[#0B1B3B] shadow-sm'
-                  : 'text-slate-600 hover:text-[#0B1B3B]'
+                  ? 'bg-white text-[#3A2859] shadow-sm'
+                  : 'text-slate-600 hover:text-[#3A2859]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -458,9 +459,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               <article key={proposal.id} className="p-6 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-2 text-slate-500">
-                    <span className="font-mono font-semibold text-[#0B1B3B]">{proposal.id}</span>
+                    <span className="font-mono font-semibold text-[#3A2859]">{proposal.id}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-[#1D4ED8]">{proposal.sourceType}</span>
+                    <span className="font-semibold text-[#7652BA]">{proposal.sourceType}</span>
                     <span aria-hidden="true">·</span>
                     <span>{proposal.locationLabel}</span>
                     <span aria-hidden="true">·</span>
@@ -469,7 +470,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   <span
                     className={`font-semibold px-2.5 py-0.5 rounded border ${
                       proposal.status === 'Approved & Published'
-                        ? 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]'
+                        ? 'bg-[#FDECF5] text-[#6F3560] border-[#EBC3DA]'
                         : proposal.status === 'Rejected'
                         ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
                         : 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
@@ -479,7 +480,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   </span>
                 </div>
 
-                <h3 className="font-display text-lg font-semibold text-[#0B1B3B]">
+                <h3 className="font-display text-lg font-semibold text-[#3A2859]">
                   {proposal.title}
                 </h3>
                 <p className="text-sm text-slate-700 leading-relaxed">{proposal.message}</p>
@@ -493,7 +494,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         setReviewNotes((p) => ({ ...p, [proposal.id]: e.target.value }))
                       }
                       placeholder="Optional reviewer note recorded in audit log"
-                      className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2 text-xs text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+                      className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2 text-xs text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
                     />
                     <div className="flex items-center gap-2 shrink-0">
                       <button
@@ -501,7 +502,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         onClick={() => {
                           void handleReviewAlert(proposal.id, 'approve');
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#15803D] text-white text-xs font-semibold hover:bg-[#166534] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6F3560] text-white text-xs font-semibold hover:bg-[#632C55] cursor-pointer"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Approve &amp; Publish
@@ -535,7 +536,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-elevated overflow-hidden">
             <div className="p-5 border-b border-slate-100">
-              <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+              <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                 Reported Incidents
               </h2>
             </div>
@@ -544,9 +545,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 <div key={inc.id} className="p-5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-mono font-semibold text-slate-500">{inc.id}</span>
-                    <span className="font-semibold text-[#0B1B3B]">{inc.status}</span>
+                    <span className="font-semibold text-[#3A2859]">{inc.status}</span>
                   </div>
-                  <p className="font-medium text-sm text-[#0B1B3B]">{inc.title}</p>
+                  <p className="font-medium text-sm text-[#3A2859]">{inc.title}</p>
                   <p className="text-xs text-slate-500">
                     {inc.category} · {inc.locationLabel} · {inc.source}
                   </p>
@@ -560,7 +561,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         }}
                         className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                           inc.status === nextStatus
-                            ? 'bg-[#0B1B3B] text-white border-[#0B1B3B]'
+                            ? 'bg-[#3A2859] text-white border-[#3A2859]'
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                         }`}
                       >
@@ -575,7 +576,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-elevated overflow-hidden">
             <div className="p-5 border-b border-slate-100">
-              <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+              <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                 Community Connect Relay Queue
               </h2>
             </div>
@@ -583,10 +584,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               {overview.relayRequests.map((req) => (
                 <div key={req.id} className="p-5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono font-semibold text-[#1D4ED8]">{req.id}</span>
+                    <span className="font-mono font-semibold text-[#7652BA]">{req.id}</span>
                     <span className="font-medium text-slate-600">{req.relayStatus}</span>
                   </div>
-                  <p className="text-sm font-medium text-[#0B1B3B]">{req.category}</p>
+                  <p className="text-sm font-medium text-[#3A2859]">{req.category}</p>
                   <p className="text-xs text-slate-600 leading-relaxed">{req.message}</p>
                   <p className="text-xs text-slate-500">
                     {req.requesterName} · {req.locationLabel} · Hops: {req.hopCount}
@@ -603,23 +604,23 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-elevated p-6 space-y-3">
             <div className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-[#0F766E]" />
-              <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+              <Building2 className="w-5 h-5 text-[#7F416F]" />
+              <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                 Registered Building Snapshot
               </h2>
             </div>
-            <p className="text-sm font-semibold text-[#0B1B3B]">{building.name}</p>
+            <p className="text-sm font-semibold text-[#3A2859]">{building.name}</p>
             <p className="text-xs text-slate-600 leading-relaxed">{building.latestUpdate}</p>
             <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
               <div>
                 <p className="text-slate-500">Floors / Units</p>
-                <p className="font-semibold text-[#0B1B3B] tabular-nums">
+                <p className="font-semibold text-[#3A2859] tabular-nums">
                   {building.floors} / {building.units}
                 </p>
               </div>
               <div>
                 <p className="text-slate-500">Next Checkup</p>
-                <p className="font-semibold text-[#0B1B3B] tabular-nums">
+                <p className="font-semibold text-[#3A2859] tabular-nums">
                   {building.nextInspectionDate}
                 </p>
               </div>
@@ -632,8 +633,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-elevated p-6 space-y-3">
             <div className="flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-[#1D4ED8]" />
-              <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+              <ClipboardList className="w-5 h-5 text-[#7652BA]" />
+              <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                 Give &amp; Get Assistance Requests
               </h2>
             </div>
@@ -644,12 +645,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 {resourceRequests.slice(0, 6).map((rr) => (
                   <li key={rr.id} className="py-2.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-medium text-[#0B1B3B] truncate">{rr.category}</p>
+                      <p className="font-medium text-[#3A2859] truncate">{rr.category}</p>
                       <p className="text-xs text-slate-500 truncate">
                         {rr.requesterName} · {rr.areaName}
                       </p>
                     </div>
-                    <span className="text-xs font-semibold text-[#0F766E] shrink-0">
+                    <span className="text-xs font-semibold text-[#7F416F] shrink-0">
                       {rr.status}
                     </span>
                   </li>
@@ -668,8 +669,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-elevated p-6 space-y-4"
           >
             <div className="flex items-center gap-2">
-              <UserPlus className="w-4.5 h-4.5 text-[#1D4ED8]" />
-              <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+              <UserPlus className="w-4.5 h-4.5 text-[#7652BA]" />
+              <h2 className="font-display text-lg font-semibold text-[#3A2859]">
                 Add Coordinator
               </h2>
             </div>
@@ -678,7 +679,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               value={newCoordName}
               onChange={(e) => setNewCoordName(e.target.value)}
               placeholder="Full name"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
               required
             />
             <input
@@ -686,18 +687,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               value={newCoordRole}
               onChange={(e) => setNewCoordRole(e.target.value)}
               placeholder="Role"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
             />
             <input
               type="text"
               value={newCoordArea}
               onChange={(e) => setNewCoordArea(e.target.value)}
               placeholder="Assigned ward / area"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#1D4ED8]"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-[#3A2859] focus:outline-none focus:border-[#7652BA]"
             />
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-[#7652BA] text-white text-sm font-semibold hover:bg-[#6340A3] cursor-pointer"
             >
               Grant Coordinator Access
             </button>
@@ -710,7 +711,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
-                  <p className="font-semibold text-sm text-[#0B1B3B]">{coord.name}</p>
+                  <p className="font-semibold text-sm text-[#3A2859]">{coord.name}</p>
                   <p className="text-xs text-slate-500">
                     {coord.role} · {coord.area} · Added {coord.addedAt}
                   </p>
@@ -718,7 +719,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 <div className="flex items-center gap-3">
                   <span
                     className={`text-xs font-semibold ${
-                      coord.status === 'Active' ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                      coord.status === 'Active' ? 'text-[#6F3560]' : 'text-[#B91C1C]'
                     }`}
                   >
                     {coord.status}
@@ -728,7 +729,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                     onClick={() => {
                       void handleToggleCoordinator(coord.id);
                     }}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-[#0B1B3B] hover:bg-slate-50 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-[#3A2859] hover:bg-slate-50 cursor-pointer"
                   >
                     {coord.status === 'Active' ? 'Revoke' : 'Restore'}
                   </button>
@@ -743,8 +744,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       {activeTab === 'audit' && overview && (
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-elevated overflow-hidden">
           <div className="p-5 border-b border-slate-100 flex items-center gap-2">
-            <Activity className="w-4.5 h-4.5 text-[#0F766E]" />
-            <h2 className="font-display text-lg font-semibold text-[#0B1B3B]">
+            <Activity className="w-4.5 h-4.5 text-[#7F416F]" />
+            <h2 className="font-display text-lg font-semibold text-[#3A2859]">
               Chronological Audit History
             </h2>
           </div>
@@ -752,7 +753,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             {overview.auditLogs.map((log) => (
               <div key={log.id} className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div>
-                  <p className="font-semibold text-[#0B1B3B]">
+                  <p className="font-semibold text-[#3A2859]">
                     {log.action}{' '}
                     <span className="font-mono font-normal text-slate-500">({log.target})</span>
                   </p>

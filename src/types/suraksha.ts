@@ -144,6 +144,17 @@ export interface LanguageOption {
   quickPrompts: string[];
 }
 
+export interface SourceCitationItem {
+  id: string;
+  title: string;
+  publisher: string;
+  url: string;
+  section: string;
+  updatedDate: string;
+  sourceType: 'Official Reference';
+  relevanceScore?: number;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -154,6 +165,9 @@ export interface ChatMessage {
   translatedUserText?: string;
   isUrgentEmergency?: boolean;
   emergencyActionTip?: string;
+  answerMode?: string;
+  sourceCitations?: SourceCitationItem[];
+  knowledgeConfidence?: 'grounded-official' | 'general-ai';
   timestamp: string;
   isError?: boolean;
 }
